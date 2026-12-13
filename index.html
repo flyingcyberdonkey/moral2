@@ -6,56 +6,30 @@
     <meta name="theme-color" content="#f5f6f1">
     <meta name="description" content="Ein kleines Gesprächsspiel für zwei: Werte entdecken und herausfinden, wie gut ihr euch kennt.">
     <title>Zwischen uns — ein Spiel für zwei</title>
-    <link rel="stylesheet" href="styles.css?v=2">
-    <script src="app.js?v=2" defer></script>
+    <link rel="stylesheet" href="styles.css?v=3">
+    <script src="app.js?v=3" defer></script>
   </head>
   <body>
     <div class="app-shell">
-      <aside class="sidebar" aria-label="Hauptnavigation">
-        <a class="brand" href="#" aria-label="Zwischen uns Startseite">
-          <span class="brand-mark" aria-hidden="true">z.</span>
-          <span>zwischen<span class="brand-light">uns</span></span>
-        </a>
-        <div class="sidebar-label">EURE RUNDE</div>
-        <div class="room-card">
-          <div class="avatar-stack" aria-hidden="true" id="participant-avatars"></div>
-          <div><strong id="participant-names">Im Delta Chat</strong><small id="participant-count">Gruppenchat</small></div>
-          <span class="online-dot" aria-label="online"></span>
-        </div>
-        <div class="sidebar-label games-label">SPIELE</div>
-        <nav class="game-nav">
-          <button class="nav-item active" data-mode="values" aria-current="page">
-            <span class="nav-icon" aria-hidden="true">♡</span><span>Werte-Check</span>
-            <span class="nav-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="nav-item" data-mode="know">
-            <span class="nav-icon" aria-hidden="true">✳</span><span>Wie gut kennst du mich?</span>
-            <span class="nav-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="nav-item" data-mode="reflection">
-            <span class="nav-icon" aria-hidden="true">◉</span><span>Eigen- &amp; Fremdbild</span>
-            <span class="nav-arrow" aria-hidden="true">›</span>
-          </button>
-        </nav>
-        <div class="sidebar-note">
-          <span class="note-sparkle" aria-hidden="true">✳</span>
-          <p>Neugierig sein, ohne zu urteilen. Unterschiedliche Antworten sind ein Anfang für ein gutes Gespräch.</p>
-        </div>
-        <div class="sidebar-profile" id="sidebar-profile"></div>
-      </aside>
-
       <main class="main-content">
         <header class="topbar">
-          <div class="breadcrumb"><span>Spiele</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Werte-Check</strong></div>
+          <a class="brand" href="#" aria-label="Zwischen uns Startseite">
+            <span class="brand-mark" aria-hidden="true">z.</span>
+            <span>zwischen <strong>uns</strong></span>
+          </a>
+          <nav class="game-nav" aria-label="Spiele">
+            <button class="nav-item active" data-mode="values" aria-current="page">Werte-Check</button>
+            <button class="nav-item" data-mode="know">Wie gut kennst du mich?</button>
+            <button class="nav-item" data-mode="reflection">Eigen- &amp; Fremdbild</button>
+          </nav>
           <div class="topbar-right">
             <span class="saved-status"><span class="saved-dot"></span><span id="connection-status">Lokale Demo</span></span>
-            <button class="share-button" id="share-button"><span aria-hidden="true">↗</span> Ergebnis in den Chat</button>
           </div>
         </header>
 
         <section class="view active" id="values-view" aria-labelledby="values-title">
           <div class="page-heading">
-            <div class="eyebrow"><span class="eyebrow-line"></span EIN GUTES GESPRÄCH BEGINNT MIT ZUHÖREN</div>
+            <div class="eyebrow">Gemeinsam entdecken</div>
             <h1 id="values-title">Was ist dir <em>wirklich</em> wichtig?</h1>
             <p class="page-intro">Findet heraus, was euch verbindet – und wo eure Perspektiven verschieden sind.<br class="desktop-break"> Jede Antwort darf einfach nur eine Antwort sein.</p>
           </div>
@@ -102,7 +76,7 @@
 
         <section class="view" id="know-view" aria-labelledby="know-title" hidden>
           <div class="page-heading">
-            <div class="eyebrow"><span class="eyebrow-line"></span EIN KLEINES SPIEL MIT GROSSEM AHA</div>
+            <div class="eyebrow">Kennenlernen</div>
             <h1 id="know-title">Wie gut kennst du <em>mich</em>?</h1>
             <p class="page-intro">Eine Person verrät ihre Antwort. Die andere rät, was sie wohl gesagt hat.<br class="desktop-break"> Trefft ihr euch in der Mitte? Dann gibt’s einen Punkt.</p>
           </div>
@@ -111,7 +85,6 @@
               <div class="quiz-top"><span class="quiz-round" id="quiz-round">RUNDE 01</span><span class="quiz-category" id="quiz-category">KLEINE VORLIEBEN</span></div>
               <div class="quiz-progress-track"><i id="quiz-progress"></i></div>
               <div class="quiz-question-wrap">
-                <div class="quiz-spark" aria-hidden="true">✳</div>
                 <span class="tiny-label" id="quiz-instruction">DEINE ANTWORT</span>
                 <h2 id="quiz-question"></h2>
                 <p class="quiz-helper" id="quiz-helper">Wähle die Antwort, die am besten zu dir passt.</p>

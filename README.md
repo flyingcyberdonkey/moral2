@@ -6,7 +6,7 @@ Beim Eigen- & Fremdbild-Check schätzt sich die ausgewählte Person zuerst anhan
 
 ## Delta Chat
 
-Teile `zwischen-uns.xdc` in einem Gruppenchat. Als Webxdc-App synchronisiert sie Werte-Antworten, Eigen-/Fremdbild-Einschätzungen sowie Quiz-Spielphasen über Delta Chat. Die Quiz-Selbstantwort bleibt auf dem Gerät der antwortenden Person, bis der Tipp abgegeben und die Antwort aufgelöst wird.
+Teile `zwischen-uns.xdc` in einem Gruppenchat. Als Webxdc-App synchronisiert sie Werte-Antworten, Eigen-/Fremdbild-Einschätzungen sowie Quiz-Spielphasen über Delta Chat. Abschließende Ergebnisse werden automatisch gepostet. Die Quiz-Selbstantwort bleibt auf dem Gerät der antwortenden Person, bis der Tipp abgegeben und die Antwort aufgelöst wird.
 
 ## Lokal testen
 

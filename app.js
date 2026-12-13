@@ -128,6 +128,7 @@ const webxdcApi = window.webxdc && typeof window.webxdc.sendUpdate === 'function
 const sentUpdateIds = new Set();
 const privateQuizData = { answers: {}, revealed: [] };
 const participantAddresses = { first: null, second: null };
+let valueResultsPosted = false;
 
 function getSelfName() {
   try {
@@ -180,8 +181,10 @@ function identifySender(update) {
 function initializeParticipants() {
   personNames.first = getSelfName();
   participantAddresses.first = getSelfAddress();
-  document.querySelector('#participant-names').textContent = personNames.first;
-  document.querySelector('#participant-count').textContent = 'Delta Chat';
+  const participantNames = document.querySelector('#participant-names');
+  const participantCount = document.querySelector('#participant-count');
+  if (participantNames) participantNames.textContent = personNames.first;
+  if (participantCount) participantCount.textContent = 'Delta Chat';
   updateParticipantUI();
 }
 
@@ -216,7 +219,8 @@ function updateParticipantUI() {
   const names = people
     .map(person => personNames[person])
     .filter(name => name && name !== 'Person 2');
-  document.querySelector('#participant-names').textContent = names.join(' & ');
+  const participantNames = document.querySelector('#participant-names');
+  if (participantNames) participantNames.textContent = names.join(' & ');
 
   const profile = document.querySelector('#sidebar-profile');
   if (profile) {
@@ -316,6 +320,14 @@ function updateProgress() {
   const matches = compared.filter(question => answers.first[question.id] === answers.second[question.id]).length;
   document.querySelector('#match-count').textContent = compared.length ? `${matches}/${compared.length}` : '–';
   document.querySelector('#compare-button').textContent = compared.length ? 'Eure Antworten ansehen →' : 'Zum Vergleich →';
+  if (webxdcApi && counts.first === total && counts.second === total && !valueResultsPosted) {
+    valueResultsPosted = true;
+    sendSharedUpdate({
+      type: 'value-results',
+      compared: total,
+      matches
+    }, `Werte-Check abgeschlossen: ${matches} von ${total} Antworten stimmen überein.`);
+  }
 }
 
 function selectPerson(person) {
@@ -885,17 +897,6 @@ document.querySelector('#reflection-action').addEventListener('click', handleRef
 document.querySelector('#reflection-dialog-done').addEventListener('click', () => document.querySelector('#reflection-dialog').close());
 document.querySelector('#quiz-action').addEventListener('click', handleQuizAction);
 document.querySelector('#quiz-reset').addEventListener('click', resetQuiz);
-document.querySelector('#share-button').addEventListener('click', () => {
-  if (!webxdcApi) {
-    showToast('Diese Runde ist nur außerhalb eines Delta-Chats lokal geöffnet.');
-    return;
-  }
-  sendSharedUpdate({
-    type: 'round-post',
-    message: 'Wir haben unsere Runde in Zwischen uns gespielt.'
-  }, 'Zwischen uns: Unsere gemeinsame Runde wurde in den Chat gepostet.');
-  showToast('Die Runde wurde in den Delta Chat gepostet.');
-});
 
 initializeParticipants();
 renderValueQuestions();
