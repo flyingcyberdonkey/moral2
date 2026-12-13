@@ -572,7 +572,11 @@ function receiveSharedUpdate(update) {
   } else if (data.type === 'reflection-answer') {
     const target = getReflectionTarget(data);
     const state = target && reflectionState[target];
-    const isSelf = data.phase === 'self';
+    const answerPhase = sender === target
+      ? 'self'
+      : sender === otherPerson(target) ? 'peer' : data.phase;
+    if (!['self', 'peer'].includes(answerPhase)) return;
+    const isSelf = answerPhase === 'self';
     const validAnswer = reflectionOptions.includes(data.answer) || (!isSelf && data.answer === reflectionUnknown);
     if (!state || !Number.isInteger(data.index) || data.index < 0 || data.index >= reflectionQuestions.length || !validAnswer) return;
     (isSelf ? state.selfAnswers : state.peerAnswers)[data.index] = data.answer;
@@ -589,6 +593,12 @@ function receiveSharedUpdate(update) {
     if (data.phase === 'done') reflectionTarget = target;
     renderReflection();
     if (data.phase === 'done') showReflectionResults();
+  } else if (data.type === 'reflection-results') {
+    const target = getReflectionTarget(data);
+    if (!target) return;
+    reflectionTarget = target;
+    renderReflection();
+    showReflectionResults(false);
   } else if (data.type === 'quiz-stage') {
     if (typeof data.gameId !== 'string' || !Number.isInteger(data.index) || data.index < 0 || data.index >= quizQuestions.length || !people.includes(data.subject)) return;
     quiz.gameId = data.gameId;
@@ -730,7 +740,7 @@ function renderReflection() {
   document.querySelector('#reflection-action').disabled = !complete;
 }
 
-function showReflectionResults() {
+function showReflectionResults(broadcast = true) {
   const state = reflectionState[reflectionTarget];
   const targetName = personNames[reflectionTarget];
   const resultRows = document.querySelector('#reflection-results-list');
@@ -772,16 +782,19 @@ function showReflectionResults() {
     item.append(title, responseRow);
     resultRows.append(item);
   });
-  sendSharedUpdate({
-    type: 'reflection-results',
-    target: reflectionTarget,
-    targetAddress: participantAddresses[reflectionTarget],
-    matches,
-    compared: compared.length,
-    targetName,
-    reviewerName: personNames[otherPerson(reflectionTarget)]
-  }, `Eigen- & Fremdbild abgeschlossen: ${targetName} und ${personNames[otherPerson(reflectionTarget)]} stimmen bei ${matches} von ${compared.length} Einschätzungen überein.`);
-  document.querySelector('#reflection-dialog').showModal();
+  if (broadcast) {
+    sendSharedUpdate({
+      type: 'reflection-results',
+      target: reflectionTarget,
+      targetAddress: participantAddresses[reflectionTarget],
+      matches,
+      compared: compared.length,
+      targetName,
+      reviewerName: personNames[otherPerson(reflectionTarget)]
+    }, `Eigen- & Fremdbild abgeschlossen: ${targetName} und ${personNames[otherPerson(reflectionTarget)]} stimmen bei ${matches} von ${compared.length} Einschätzungen überein.`);
+  }
+  const dialog = document.querySelector('#reflection-dialog');
+  if (!dialog.open) dialog.showModal();
 }
 
 function handleReflectionAction() {
