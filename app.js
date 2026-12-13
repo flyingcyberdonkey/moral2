@@ -149,6 +149,7 @@ function getPersonInitial(person) {
 function getSelfAddress() {
   try {
     if (typeof webxdcApi?.selfAddr === 'function') return webxdcApi.selfAddr();
+    if (typeof webxdcApi?.selfAddr === 'string' && webxdcApi.selfAddr.trim()) return webxdcApi.selfAddr.trim();
   } catch {}
   return null;
 }
@@ -156,7 +157,7 @@ function getSelfAddress() {
 function identifySender(update) {
   const data = update?.payload;
   const address = data?.senderAddress || update?.authorAddr || update?.author?.addr || null;
-  const name = update?.authorName || update?.author?.name || null;
+  const name = data?.senderName || update?.authorName || update?.author?.name || null;
   const selfAddress = getSelfAddress();
 
   if (address && address === selfAddress) return 'first';
@@ -193,6 +194,14 @@ function updateParticipantUI() {
     const person = element.dataset.personName;
     if (personNames[person]) element.textContent = personNames[person];
   });
+  document.querySelectorAll('[data-score-name]').forEach(element => {
+    const person = element.dataset.scoreName;
+    if (personNames[person]) element.textContent = personNames[person];
+  });
+  const currentRespondent = document.querySelector('#current-respondent');
+  if (currentRespondent) {
+    currentRespondent.replaceChildren(document.createTextNode(personNames[currentPerson]), Object.assign(document.createElement('span'), { className: 'chevron', textContent: '⌄' }));
+  }
   document.querySelectorAll('[data-person], [data-target]').forEach(button => {
     const person = button.dataset.person || button.dataset.target;
     if (person && personNames[person]) {
@@ -479,6 +488,7 @@ function receiveSharedUpdate(update) {
     return;
   }
   const sender = identifySender(update);
+  const previousSecondName = personNames.second;
   if (data.senderName) {
     if (sender === 'first' && personNames.first === 'Person 1') personNames.first = data.senderName;
     if (sender === 'second') {
@@ -487,6 +497,10 @@ function receiveSharedUpdate(update) {
     }
   }
   updateParticipantUI();
+  if (personNames.second !== previousSecondName) {
+    renderQuiz();
+    renderReflection();
+  }
 
   if (data.type === 'value-answer') {
     const questionExists = allQuestions.some(question => question.id === data.questionId);
@@ -944,6 +958,7 @@ if (webxdcApi) {
   loadPrivateQuizData();
   try {
     webxdcApi.setUpdateListener(receiveSharedUpdate, 0);
+    sendSharedUpdate({ type: 'participant-name' }, 'Zwischen uns ist bereit.');
   } catch {
     showToast('Chat-Updates konnten nicht geladen werden.');
   }
