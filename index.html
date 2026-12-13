@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f1">
+    <meta name="description" content="Ein kleines Gesprächsspiel für zwei: Werte entdecken und herausfinden, wie gut ihr euch kennt.">
+    <title>Zwischen uns — ein Spiel für zwei</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Hauptnavigation">
+        <a class="brand" href="#" aria-label="Zwischen uns Startseite">
+          <span class="brand-mark" aria-hidden="true">z.</span>
+          <span>zwischen<span class="brand-light">uns</span></span>
+        </a>
+        <div class="sidebar-label">EURE RUNDE</div>
+        <div class="room-card">
+          <div class="avatar-stack" aria-hidden="true">
+            <span class="avatar avatar-peach">M</span><span class="avatar avatar-blue">A</span>
+          </div>
+          <div><strong>Mara &amp; Alex</strong><small>Gruppenchat · 2 Personen</small></div>
+          <span class="online-dot" aria-label="online"></span>
+        </div>
+        <div class="sidebar-label games-label">SPIELE</div>
+        <nav class="game-nav">
+          <button class="nav-item active" data-mode="values" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">♡</span><span>Werte-Check</span>
+            <span class="nav-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="nav-item" data-mode="know">
+            <span class="nav-icon" aria-hidden="true">✳</span><span>Wie gut kennst du mich?</span>
+            <span class="nav-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="nav-item" data-mode="reflection">
+            <span class="nav-icon" aria-hidden="true">◉</span><span>Eigen- &amp; Fremdbild</span>
+            <span class="nav-arrow" aria-hidden="true">›</span>
+          </button>
+        </nav>
+        <div class="sidebar-note">
+          <span class="note-sparkle" aria-hidden="true">✳</span>
+          <p>Neugierig sein, ohne zu urteilen. Unterschiedliche Antworten sind ein Anfang für ein gutes Gespräch.</p>
+        </div>
+        <div class="sidebar-profile">
+          <span class="avatar avatar-peach">M</span>
+          <div><strong>Mara</strong><small>Dein Spielprofil</small></div>
+          <button class="more-button" aria-label="Weitere Optionen">···</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Spiele</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Werte-Check</strong></div>
+          <div class="topbar-right">
+            <span class="saved-status"><span class="saved-dot"></span> Alles gespeichert</span>
+            <button class="share-button" id="share-button"><span aria-hidden="true">↗</span> Runde teilen</button>
+          </div>
+        </header>
+
+        <section class="view active" id="values-view" aria-labelledby="values-title">
+          <div class="page-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span EIN GUTES GESPRÄCH BEGINNT MIT ZUHÖREN</div>
+            <h1 id="values-title">Was ist dir <em>wirklich</em> wichtig?</h1>
+            <p class="page-intro">Findet heraus, was euch verbindet – und wo eure Perspektiven verschieden sind.<br class="desktop-break"> Jede Antwort darf einfach nur eine Antwort sein.</p>
+          </div>
+
+          <div class="values-layout">
+            <div class="question-column">
+              <div class="responding-bar">
+                <div class="responding-copy"><span class="tiny-label">ANTWORTET GERADE</span><span id="current-respondent" class="respondent-name">Mara <span class="chevron">⌄</span></span></div>
+                <div class="person-switch" role="group" aria-label="Person auswählen">
+                  <button class="person-chip selected" data-person="mara"><span class="avatar avatar-peach avatar-small">M</span> Mara</button>
+                  <button class="person-chip" data-person="alex"><span class="avatar avatar-blue avatar-small">A</span> Alex</button>
+                </div>
+              </div>
+              <div class="section-heading">
+                <div><span class="section-icon icon-lilac" aria-hidden="true">♡</span><div><h2>Kommunikation &amp; Werte</h2><p>Was zählt im Miteinander?</p></div></div>
+                <span class="section-count" id="section-count">01 / 06</span>
+              </div>
+              <div id="question-list" class="question-list"></div>
+              <div class="list-footer"><span id="answered-label">0 von 28 beantwortet</span><span>Beantwortet erst beide für euch – dann schaut gemeinsam auf eure Auswahl.</span></div>
+            </div>
+
+            <aside class="insight-column">
+              <div class="progress-card">
+                <div class="card-topline"><span class="tiny-label">EURE RUNDE</span><span class="live-pill"><span></span> ZU ZWEIT</span></div>
+                <h3>Schritt für<br>Schritt näher.</h3>
+                <p>Beantwortet die Fragen in eurem Tempo. Es gibt kein Richtig oder Falsch.</p>
+                <div class="progress-people">
+                  <div class="progress-person"><span class="avatar avatar-peach">M</span><span><strong>Mara</strong><small id="mara-progress-text">0 Antworten</small></span><span class="mini-progress"><i id="mara-progress"></i></span></div>
+                  <div class="progress-person"><span class="avatar avatar-blue">A</span><span><strong>Alex</strong><small id="alex-progress-text">0 Antworten</small></span><span class="mini-progress"><i id="alex-progress"></i></span></div>
+                </div>
+                <div class="progress-total"><span>Gemeinsamer Fortschritt</span><strong id="total-progress">0%</strong></div>
+                <div class="total-track"><i id="total-progress-bar"></i></div>
+              </div>
+              <div class="match-card">
+                <div class="match-heading"><span class="match-icon" aria-hidden="true">✳</span><div><h3>Eure Gemeinsamkeiten</h3><p>Das zeigt sich, wenn ihr beide geantwortet habt.</p></div></div>
+                <div class="match-number"><strong id="match-count">–</strong><span>übereinstimmende<br>Antworten</span></div>
+                <div class="match-divider"></div>
+                <button class="compare-button" id="compare-button">Zum Vergleich <span aria-hidden="true">→</span></button>
+              </div>
+              <div class="gentle-reminder"><span aria-hidden="true">☼</span><p><strong>Kleine Erinnerung</strong><br>Unterschiede sind keine roten Flaggen. Sie sind gute Fragen.</p></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="know-view" aria-labelledby="know-title" hidden>
+          <div class="page-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span EIN KLEINES SPIEL MIT GROSSEM AHA</div>
+            <h1 id="know-title">Wie gut kennst du <em>mich</em>?</h1>
+            <p class="page-intro">Eine Person verrät ihre Antwort. Die andere rät, was sie wohl gesagt hat.<br class="desktop-break"> Trefft ihr euch in der Mitte? Dann gibt’s einen Punkt.</p>
+          </div>
+          <div class="know-layout">
+            <div class="quiz-card">
+              <div class="quiz-top"><span class="quiz-round" id="quiz-round">RUNDE 01</span><span class="quiz-category" id="quiz-category">KLEINE VORLIEBEN</span></div>
+              <div class="quiz-progress-track"><i id="quiz-progress"></i></div>
+              <div class="quiz-question-wrap">
+                <div class="quiz-spark" aria-hidden="true">✳</div>
+                <span class="tiny-label" id="quiz-instruction">MARA, WAS WÜRDEST DU SAGEN?</span>
+                <h2 id="quiz-question"></h2>
+                <p class="quiz-helper" id="quiz-helper">Wähle die Antwort, die am besten zu dir passt.</p>
+                <div id="quiz-options" class="quiz-options"></div>
+              </div>
+              <div class="quiz-bottom"><span id="quiz-step-label">Frage 1 von 10</span><button class="primary-button" id="quiz-action" disabled>Antwort wählen <span aria-hidden="true">→</span></button></div>
+            </div>
+            <aside class="quiz-side">
+              <div class="score-card">
+                <span class="tiny-label">EURE PUNKTE</span>
+                <div class="score-display"><div><span class="avatar avatar-peach">M</span><strong id="mara-score">0</strong></div><span class="score-colon">:</span><div><span class="avatar avatar-blue">A</span><strong id="alex-score">0</strong></div></div>
+                <div class="score-names"><span>Mara</span><span>Alex</span></div>
+                <p>Ein Punkt für jede Antwort, die ihr erratet. Aber der beste Gewinn ist die Überraschung.</p>
+              </div>
+              <div class="quiz-how"><div class="how-icon" aria-hidden="true">↗</div><h3>So geht’s</h3><ol><li><span>1</span> Mara beantwortet die Frage für sich.</li><li><span>2</span> Alex tippt, was Mara gewählt hat.</li><li><span>3</span> Auflösen, Punkt zählen &amp; tauschen!</li></ol></div>
+              <button class="reset-button" id="quiz-reset">↻ <span>Spiel neu starten</span></button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="reflection-view" aria-labelledby="reflection-title" hidden>
+          <div class="page-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span EIN BLICK AUF DICH – VON DIR UND VON AUSSEN</div>
+            <h1 id="reflection-title">Eigenbild trifft <em>Fremdbild.</em></h1>
+            <p class="page-intro">Fragen zu Empathie, Kritik, Anerkennung, Grenzen und Verantwortung: Eine Person schätzt sich selbst ein, die andere beantwortet dieselben Fragen über sie. Das ist kein Diagnose- oder Persönlichkeitstest.</p>
+          </div>
+          <div class="reflection-layout">
+            <div class="reflection-main">
+              <div class="responding-bar reflection-target-bar">
+                <div class="responding-copy"><span class="tiny-label">PERSON IM MITTELPUNKT</span><span class="respondent-name">Wen möchtet ihr besser verstehen?</span></div>
+                <div class="person-switch" role="group" aria-label="Person im Mittelpunkt auswählen">
+                  <button class="person-chip selected" data-target="mara" aria-pressed="true"><span class="avatar avatar-peach avatar-small">M</span> Mara</button>
+                  <button class="person-chip" data-target="alex" aria-pressed="false"><span class="avatar avatar-blue avatar-small">A</span> Alex</button>
+                </div>
+              </div>
+              <div class="reflection-stepbar">
+                <div><span class="step-number" id="reflection-step-number">1</span><span><strong id="reflection-step-title">Mara schätzt sich selbst ein</strong><small id="reflection-step-description">Wie sie sich selbst erlebt.</small></span></div>
+                <span class="section-count" id="reflection-progress-label">0 / 30</span>
+              </div>
+              <div class="reflection-questions" id="reflection-questions"></div>
+              <div class="reflection-footer">
+                <span id="reflection-footer-note">Beantwortet alle Fragen, bevor ihr zur Fremdeinschätzung wechselt.</span>
+                <button class="primary-button" id="reflection-action" disabled>Selbstbild abschließen <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+            <aside class="reflection-aside">
+              <div class="reflection-info-card">
+                <span class="tiny-label">SO LÄUFT’S</span>
+                <div class="reflection-mini-step"><span>1</span><p><strong>Selbstbild</strong><br>Die Person im Mittelpunkt antwortet für sich.</p></div>
+                <div class="reflection-mini-step"><span>2</span><p><strong>Fremdbild</strong><br>Die andere Person beantwortet dieselben Fragen über sie.</p></div>
+                <div class="reflection-mini-step"><span>3</span><p><strong>Abgleich</strong><br>Gemeinsamkeiten und Unterschiede werden sichtbar.</p></div>
+              </div>
+              <div class="reflection-note"><span aria-hidden="true">☼</span><p><strong>Mit Neugier statt Urteil.</strong><br>Unterschiede sind Gesprächseinstiege, keine Beweise oder Diagnosen.</p></div>
+            </aside>
+          </div>
+        </section>
+      </main>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <dialog class="results-dialog" id="results-dialog">
+        <form method="dialog"><button class="dialog-close" aria-label="Schließen">×</button></form>
+        <div class="dialog-spark" aria-hidden="true">✳</div>
+        <span class="tiny-label">EURE ANTWORTEN</span>
+        <h2>Was euch verbindet.</h2>
+        <p class="dialog-intro">Übereinstimmungen sind schön. Unterschiede sind eine Einladung, mehr voneinander zu erfahren.</p>
+        <div id="results-list" class="results-list"></div>
+        <button class="primary-button dialog-done" id="dialog-done">Weiter entdecken <span aria-hidden="true">→</span></button>
+      </dialog>
+      <dialog class="results-dialog reflection-dialog" id="reflection-dialog">
+        <form method="dialog"><button class="dialog-close" aria-label="Schließen">×</button></form>
+        <div class="dialog-spark" aria-hidden="true">◉</div>
+        <span class="tiny-label">EIGEN- &amp; FREMDBILD</span>
+        <h2 id="reflection-result-title">Wo ihr euch begegnet.</h2>
+        <p class="dialog-intro" id="reflection-result-intro"></p>
+        <div class="reflection-score" id="reflection-score"></div>
+        <div id="reflection-results-list" class="results-list"></div>
+        <button class="primary-button dialog-done" id="reflection-dialog-done">Weiter entdecken <span aria-hidden="true">→</span></button>
+      </dialog>
+    </div>
+  </body>
+</html>
