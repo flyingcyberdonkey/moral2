@@ -110,7 +110,7 @@ const reflectionUnknown = 'Kann ich nicht einschätzen';
 const people = ['mara', 'alex'];
 const personNames = { mara: 'Mara', alex: 'Alex' };
 const answers = Object.fromEntries(people.map(person => [person, {}]));
-const quiz = { index: 0, phase: 'subject', subject: 'mara', selected: null, subjectAnswer: null, scores: { mara: 0, alex: 0 }, complete: false };
+const quiz = { index: 0, phase: 'subject', subject: 'mara', gameId: 'initial', selected: null, subjectAnswer: null, scores: { mara: 0, alex: 0 }, scoredRounds: new Set(), complete: false };
 const reflectionState = Object.fromEntries(people.map(target => [target, {
   phase: 'self',
   selfAnswers: {},
@@ -122,6 +122,11 @@ let toastTimeout;
 
 const questionList = document.querySelector('#question-list');
 const toast = document.querySelector('#toast');
+const webxdcApi = window.webxdc && typeof window.webxdc.sendUpdate === 'function' && typeof window.webxdc.setUpdateListener === 'function'
+  ? window.webxdc
+  : null;
+const sentUpdateIds = new Set();
+const privateQuizData = { answers: {}, revealed: [] };
 
 function getQuestions() {
   return valueSections.flatMap((section, sectionIndex) =>
@@ -169,6 +174,12 @@ function renderValueQuestions() {
       if (option === 'Nein' && answers[currentPerson][question.id] === option) button.classList.add('disagree');
       button.addEventListener('click', () => {
         answers[currentPerson][question.id] = option;
+        sendSharedUpdate({
+          type: 'value-answer',
+          person: currentPerson,
+          questionId: question.id,
+          answer: option
+        }, 'Eine Antwort im Werte-Check wurde geteilt.');
         renderValueQuestions();
         updateProgress();
       });
@@ -253,6 +264,146 @@ function showToast(message) {
   toastTimeout = setTimeout(() => toast.classList.remove('visible'), 2600);
 }
 
+function makeUniqueId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function sendSharedUpdate(data, description) {
+  if (!webxdcApi) return;
+  const eventId = makeUniqueId();
+  sentUpdateIds.add(eventId);
+  try {
+    const result = webxdcApi.sendUpdate({
+      payload: { app: 'zwischen-uns', version: 1, eventId, ...data }
+    }, description);
+    if (result && typeof result.catch === 'function') {
+      result.catch(() => {
+        sentUpdateIds.delete(eventId);
+        showToast('Die Antwort konnte nicht mit dem Chat geteilt werden.');
+      });
+    }
+  } catch {
+    sentUpdateIds.delete(eventId);
+    showToast('Die Antwort konnte nicht mit dem Chat geteilt werden.');
+  }
+}
+
+function persistPrivateQuizData() {
+  if (!webxdcApi) return;
+  try {
+    window.localStorage.setItem('zwischen-uns.quiz-private.v1', JSON.stringify(privateQuizData));
+  } catch {
+    showToast('Die private Quiz-Antwort konnte auf diesem Gerät nicht gespeichert werden.');
+  }
+}
+
+function loadPrivateQuizData() {
+  if (!webxdcApi) return;
+  try {
+    const saved = JSON.parse(window.localStorage.getItem('zwischen-uns.quiz-private.v1') || '{}');
+    privateQuizData.answers = saved.answers && typeof saved.answers === 'object' ? saved.answers : {};
+    privateQuizData.revealed = Array.isArray(saved.revealed) ? saved.revealed : [];
+  } catch {
+    showToast('Die lokale Quiz-Antwort konnte nicht gelesen werden.');
+  }
+}
+
+function getPrivateQuizAnswer(index, subject, gameId = quiz.gameId) {
+  return privateQuizData.answers[`${gameId}:${index}:${subject}`] ?? null;
+}
+
+function applyQuizReveal(data) {
+  if (data.gameId !== quiz.gameId || data.index !== quiz.index || data.subject !== quiz.subject) return;
+  quiz.subjectAnswer = data.answer;
+  quiz.selected = data.guess;
+  quiz.phase = 'reveal';
+  const roundId = `${data.gameId}:${data.index}:${data.subject}`;
+  if (!quiz.scoredRounds.has(roundId)) {
+    if (data.guess === data.answer) quiz.scores[otherPerson(data.subject)] += 1;
+    quiz.scoredRounds.add(roundId);
+  }
+  updateScores();
+  renderQuiz();
+}
+
+function sendQuizReveal(data) {
+  const roundId = `${data.gameId}:${data.index}:${data.subject}`;
+  if (privateQuizData.revealed.includes(roundId)) return;
+  privateQuizData.revealed.push(roundId);
+  persistPrivateQuizData();
+  sendSharedUpdate({ type: 'quiz-reveal', ...data }, 'Die Quiz-Antwort wurde aufgelöst.');
+  applyQuizReveal(data);
+}
+
+function receiveSharedUpdate(update) {
+  const data = update?.payload;
+  if (!data || data.app !== 'zwischen-uns' || data.version !== 1) return;
+  if (data.eventId && sentUpdateIds.has(data.eventId)) {
+    sentUpdateIds.delete(data.eventId);
+    return;
+  }
+
+  if (data.type === 'value-answer') {
+    const questionExists = allQuestions.some(question => question.id === data.questionId);
+    const question = allQuestions.find(item => item.id === data.questionId);
+    if (!people.includes(data.person) || !questionExists || !question.options.includes(data.answer)) return;
+    answers[data.person][data.questionId] = data.answer;
+    renderValueQuestions();
+    updateProgress();
+  } else if (data.type === 'reflection-answer') {
+    const state = reflectionState[data.target];
+    const isSelf = data.phase === 'self';
+    const validAnswer = reflectionOptions.includes(data.answer) || (!isSelf && data.answer === reflectionUnknown);
+    if (!state || !Number.isInteger(data.index) || data.index < 0 || data.index >= reflectionQuestions.length || !validAnswer) return;
+    (isSelf ? state.selfAnswers : state.peerAnswers)[data.index] = data.answer;
+    renderReflection();
+  } else if (data.type === 'reflection-phase') {
+    const state = reflectionState[data.target];
+    const phaseOrder = { self: 0, peer: 1, done: 2 };
+    if (!state || phaseOrder[data.phase] === undefined || phaseOrder[data.phase] < phaseOrder[state.phase]) return;
+    state.phase = data.phase;
+    renderReflection();
+    if (data.phase === 'done' && reflectionTarget === data.target) showReflectionResults();
+  } else if (data.type === 'quiz-stage') {
+    if (typeof data.gameId !== 'string' || !Number.isInteger(data.index) || data.index < 0 || data.index >= quizQuestions.length || !people.includes(data.subject)) return;
+    quiz.gameId = data.gameId;
+    quiz.subjectAnswer = getPrivateQuizAnswer(data.index, data.subject, data.gameId);
+    quiz.index = data.index;
+    quiz.subject = data.subject;
+    quiz.selected = null;
+    quiz.phase = 'guess';
+    quiz.complete = false;
+    renderQuiz();
+  } else if (data.type === 'quiz-guess') {
+    const question = quizQuestions[data.index];
+    if (!question || data.gameId !== quiz.gameId || quiz.index !== data.index || quiz.subject !== data.subject || !question.options.includes(data.guess)) return;
+    if (quiz.subjectAnswer !== null && quiz.phase === 'guess') {
+      sendQuizReveal({ gameId: data.gameId, index: data.index, subject: data.subject, answer: quiz.subjectAnswer, guess: data.guess });
+    } else if (quiz.phase === 'guess') {
+      quiz.selected = data.guess;
+      quiz.phase = 'waiting';
+      renderQuiz();
+    }
+  } else if (data.type === 'quiz-reveal') {
+    const question = quizQuestions[data.index];
+    if (!question || typeof data.gameId !== 'string' || !question.options.includes(data.answer) || !question.options.includes(data.guess)) return;
+    applyQuizReveal(data);
+  } else if (data.type === 'quiz-next') {
+    if (typeof data.gameId !== 'string' || !people.includes(data.subject) || !Number.isInteger(data.index) || data.index < 0 || data.index > quizQuestions.length) return;
+    quiz.gameId = data.gameId;
+    quiz.index = data.index;
+    quiz.subject = data.subject;
+    quiz.subjectAnswer = data.complete ? null : getPrivateQuizAnswer(data.index, data.subject, data.gameId);
+    quiz.selected = null;
+    quiz.complete = Boolean(data.complete);
+    quiz.phase = 'subject';
+    if (quiz.complete) quiz.phase = 'complete';
+    renderQuiz();
+  } else if (data.type === 'quiz-reset') {
+    if (typeof data.gameId === 'string') resetQuiz(false, data.gameId);
+  }
+}
+
 function setMode(mode) {
   const views = {
     values: { element: document.querySelector('#values-view'), title: 'Werte-Check' },
@@ -332,6 +483,13 @@ function renderReflection() {
       button.disabled = isDone;
       button.addEventListener('click', () => {
         responseSet[index] = option;
+        sendSharedUpdate({
+          type: 'reflection-answer',
+          target: reflectionTarget,
+          phase: isSelf ? 'self' : 'peer',
+          index,
+          answer: option
+        }, 'Eine Einschätzung im Eigen- und Fremdbild wurde geteilt.');
         renderReflection();
       });
       options.append(button);
@@ -396,6 +554,11 @@ function handleReflectionAction() {
   } else if (state.phase === 'peer') {
     state.phase = 'done';
   }
+  sendSharedUpdate({
+    type: 'reflection-phase',
+    target: reflectionTarget,
+    phase: state.phase
+  }, state.phase === 'done' ? 'Die Fremdeinschätzung ist abgeschlossen.' : 'Das Selbstbild ist abgeschlossen.');
   renderReflection();
   if (state.phase === 'done') showReflectionResults();
 }
@@ -423,22 +586,40 @@ function renderQuiz() {
   document.querySelector('#quiz-step-label').textContent = `Frage ${quiz.index + 1} von ${quizQuestions.length}`;
   const options = document.querySelector('#quiz-options');
   options.replaceChildren();
+  const waitingForGuess = webxdcApi && quiz.phase === 'guess' && quiz.subjectAnswer !== null;
 
   if (quiz.phase === 'subject') {
     document.querySelector('#quiz-instruction').textContent = `${personNames[quiz.subject]}: WAS WÜRDEST DU SAGEN?`;
     document.querySelector('#quiz-helper').textContent = 'Wähle die Antwort, die am besten zu dir passt.';
     document.querySelector('#quiz-action').innerHTML = 'Antwort festhalten <span aria-hidden="true">→</span>';
+  } else if (waitingForGuess) {
+    document.querySelector('#quiz-instruction').textContent = `${personNames[quiz.subject]}: DEINE ANTWORT IST GESPEICHERT`;
+    document.querySelector('#quiz-helper').textContent = `Warte, bis ${personNames[otherPerson(quiz.subject)]} den Tipp abgegeben hat.`;
+    document.querySelector('#quiz-action').innerHTML = 'Warte auf den Tipp …';
   } else if (quiz.phase === 'guess') {
     const guesser = otherPerson(quiz.subject);
     document.querySelector('#quiz-instruction').textContent = `${personNames[guesser]}: WAS HAT ${personNames[quiz.subject].toUpperCase()} GEWÄHLT?`;
     document.querySelector('#quiz-helper').textContent = 'Tipp auf die Antwort, die du von der anderen Person erwartest.';
     document.querySelector('#quiz-action').innerHTML = 'Tipp abgeben <span aria-hidden="true">→</span>';
+  } else if (quiz.phase === 'waiting') {
+    document.querySelector('#quiz-instruction').textContent = 'DEIN TIPP IST ABGEGEBEN';
+    document.querySelector('#quiz-helper').textContent = `Warte auf ${personNames[quiz.subject]}, um die Antwort aufzulösen.`;
+    document.querySelector('#quiz-action').innerHTML = 'Warte auf Auflösung …';
+  } else if (quiz.phase === 'complete') {
+    document.querySelector('#quiz-instruction').textContent = 'DIE RUNDE IST BEENDET';
+    document.querySelector('#quiz-helper').textContent = 'Ihr könnt die Runde gemeinsam neu starten.';
+    document.querySelector('#quiz-action').innerHTML = 'Nochmal spielen <span aria-hidden="true">↻</span>';
   } else {
     document.querySelector('#quiz-instruction').textContent = 'DAS HATTE SICH DIE ANDERE PERSON GEDACHT …';
     document.querySelector('#quiz-helper').textContent = quiz.selected === quiz.subjectAnswer
       ? 'Volltreffer! Ihr kennt euch richtig gut.'
       : `Die Antwort war: ${quiz.subjectAnswer}. Was denkt ihr über den Unterschied?`;
     document.querySelector('#quiz-action').innerHTML = 'Nächste Frage <span aria-hidden="true">→</span>';
+  }
+
+  if (waitingForGuess || quiz.phase === 'waiting' || quiz.phase === 'complete') {
+    document.querySelector('#quiz-action').disabled = true;
+    return;
   }
 
   question.options.forEach(option => {
@@ -451,7 +632,13 @@ function renderQuiz() {
     if (quiz.phase === 'reveal' && option === quiz.selected && quiz.selected !== quiz.subjectAnswer) button.classList.add('incorrect');
     button.disabled = quiz.phase === 'reveal';
     button.addEventListener('click', () => {
-      if (quiz.phase === 'subject') quiz.subjectAnswer = option;
+      if (quiz.phase === 'subject') {
+        quiz.subjectAnswer = option;
+        if (webxdcApi) {
+          privateQuizData.answers[`${quiz.gameId}:${quiz.index}:${quiz.subject}`] = option;
+          persistPrivateQuizData();
+        }
+      }
       quiz.selected = option;
       document.querySelectorAll('.quiz-option').forEach(choice => {
         choice.classList.toggle('selected', choice.textContent === option);
@@ -477,11 +664,32 @@ function handleQuizAction() {
   if (quiz.complete) {
     resetQuiz();
   } else if (quiz.phase === 'subject') {
+    if (quiz.selected === null) return;
     quiz.subjectAnswer = quiz.selected;
     quiz.selected = null;
     quiz.phase = 'guess';
+    sendSharedUpdate({
+      type: 'quiz-stage',
+      gameId: quiz.gameId,
+      index: quiz.index,
+      subject: quiz.subject
+    }, 'Eine Quizfrage wartet auf den Tipp der anderen Person.');
     renderQuiz();
   } else if (quiz.phase === 'guess') {
+    if (quiz.selected === null) return;
+    if (webxdcApi) {
+      const guess = quiz.selected;
+      quiz.phase = 'waiting';
+      sendSharedUpdate({
+        type: 'quiz-guess',
+        gameId: quiz.gameId,
+        index: quiz.index,
+        subject: quiz.subject,
+        guess
+      }, 'Ein Tipp für die Quizfrage wurde abgegeben.');
+      renderQuiz();
+      return;
+    }
     quiz.phase = 'reveal';
     if (quiz.selected === quiz.subjectAnswer) quiz.scores[otherPerson(quiz.subject)] += 1;
     updateScores();
@@ -496,19 +704,31 @@ function handleQuizAction() {
       quiz.selected = null;
       quiz.subjectAnswer = null;
     }
+    sendSharedUpdate({
+      type: 'quiz-next',
+      gameId: quiz.gameId,
+      index: quiz.index,
+      subject: quiz.complete ? otherPerson(quiz.subject) : quiz.subject,
+      complete: quiz.complete
+    }, quiz.complete ? 'Die Quizrunde ist beendet.' : 'Die nächste Quizfrage ist bereit.');
     renderQuiz();
   }
 }
 
-function resetQuiz() {
+function resetQuiz(broadcast = true, gameId = makeUniqueId()) {
   quiz.index = 0;
   quiz.phase = 'subject';
   quiz.selected = null;
   quiz.subjectAnswer = null;
   quiz.scores.mara = 0;
   quiz.scores.alex = 0;
+  quiz.scoredRounds.clear();
   quiz.complete = false;
   quiz.subject = 'mara';
+  quiz.gameId = gameId;
+  privateQuizData.answers = {};
+  persistPrivateQuizData();
+  if (broadcast) sendSharedUpdate({ type: 'quiz-reset', gameId }, 'Die Quizrunde wurde neu gestartet.');
   updateScores();
   renderQuiz();
 }
@@ -549,3 +769,13 @@ renderValueQuestions();
 updateProgress();
 renderQuiz();
 renderReflection();
+
+if (webxdcApi) {
+  document.querySelector('#connection-status').textContent = 'Mit dem Gruppenchat verbunden';
+  loadPrivateQuizData();
+  try {
+    webxdcApi.setUpdateListener(receiveSharedUpdate, 0);
+  } catch {
+    showToast('Chat-Updates konnten nicht geladen werden.');
+  }
+}

@@ -4,10 +4,14 @@ Eine kleine, browserbasierte Gesprächsspiel-Demo für zwei Personen. Sie enthä
 
 Beim Eigen- & Fremdbild-Check schätzt sich die ausgewählte Person zuerst anhand von 30 Aussagen zu Beziehungsmustern selbst ein. Danach beantwortet die andere Person dieselben Fragen über sie. Die Auswertung zeigt Übereinstimmungen und Unterschiede; „Kann ich nicht einschätzen“ wird dabei nicht als Abweichung gewertet. Das Spiel ist kein Diagnose- oder Persönlichkeitstest und vergibt keine psychologischen Etiketten.
 
-## Starten
+## Delta Chat
 
-Öffne `index.html` in einem aktuellen Browser. Es gibt keine Build-Schritte oder zusätzlichen Abhängigkeiten.
+Teile `zwischen-uns.xdc` in einem Gruppenchat. Als Webxdc-App synchronisiert sie Werte-Antworten, Eigen-/Fremdbild-Einschätzungen sowie Quiz-Spielphasen über Delta Chat. Die Quiz-Selbstantwort bleibt auf dem Gerät der antwortenden Person, bis der Tipp abgegeben und die Antwort aufgelöst wird.
+
+## Lokal testen
+
+Öffne `index.html` in einem aktuellen Browser. Ohne Delta Chat funktioniert die App als lokale Demo; Änderungen werden dann nicht zwischen Geräten geteilt.
 
 ## Hinweis
 
-Dies ist ein lokaler Prototyp, kein Delta-Chat-Plugin: Antworten und Spielstände werden nicht zwischen Geräten synchronisiert oder dauerhaft gespeichert. Zum gemeinsamen Spielen im selben Gerät könnt ihr die Person im jeweiligen Spiel auswählen; beim Ratespiel wechseln die Rollen automatisch.
+Die App verwendet die Demo-Rollen Mara und Alex. Das Eigen- & Fremdbild-Spiel ist kein Diagnose- oder Persönlichkeitstest und vergibt keine psychologischen Etiketten.
