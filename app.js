@@ -107,17 +107,17 @@ const reflectionQuestions = [
 const reflectionOptions = ['Stimmt', 'Teils / teils', 'Stimmt eher nicht'];
 const reflectionUnknown = 'Kann ich nicht einschätzen';
 
-const people = ['mara', 'alex'];
-const personNames = { mara: 'Mara', alex: 'Alex' };
+const people = ['first', 'second'];
+const personNames = { first: 'Person 1', second: 'Person 2' };
 const answers = Object.fromEntries(people.map(person => [person, {}]));
-const quiz = { index: 0, phase: 'subject', subject: 'mara', gameId: 'initial', selected: null, subjectAnswer: null, scores: { mara: 0, alex: 0 }, scoredRounds: new Set(), complete: false };
+const quiz = { index: 0, phase: 'subject', subject: 'first', gameId: 'initial', selected: null, subjectAnswer: null, scores: { first: 0, second: 0 }, scoredRounds: new Set(), complete: false };
 const reflectionState = Object.fromEntries(people.map(target => [target, {
   phase: 'self',
   selfAnswers: {},
   peerAnswers: {}
 }]));
-let reflectionTarget = 'mara';
-let currentPerson = 'mara';
+let reflectionTarget = 'first';
+let currentPerson = 'first';
 let toastTimeout;
 
 const questionList = document.querySelector('#question-list');
@@ -127,6 +127,110 @@ const webxdcApi = window.webxdc && typeof window.webxdc.sendUpdate === 'function
   : null;
 const sentUpdateIds = new Set();
 const privateQuizData = { answers: {}, revealed: [] };
+const participantAddresses = { first: null, second: null };
+
+function getSelfName() {
+  try {
+    if (typeof webxdcApi?.selfName === 'function') {
+      const name = webxdcApi.selfName();
+      if (typeof name === 'string' && name.trim()) return name.trim();
+    }
+  } catch {}
+  return 'Du';
+}
+
+function getPersonInitial(person) {
+  const name = personNames[person] || '';
+  return Array.from(name)[0]?.toUpperCase() || '?';
+}
+
+function getSelfAddress() {
+  try {
+    if (typeof webxdcApi?.selfAddr === 'function') return webxdcApi.selfAddr();
+  } catch {}
+  return null;
+}
+
+function identifySender(update) {
+  const address = update?.authorAddr || update?.author?.addr || null;
+  const name = update?.authorName || update?.author?.name || null;
+  const selfAddress = getSelfAddress();
+
+  if (address && address === selfAddress) return 'first';
+  if (!address && name && name === personNames.first) return 'first';
+  if (participantAddresses.second && address && participantAddresses.second === address) return 'second';
+
+  if (name) {
+    if (!participantAddresses.first) {
+      participantAddresses.first = address;
+      personNames.first = name;
+      return 'first';
+    }
+    if (participantAddresses.second === null && name !== personNames.first) {
+      participantAddresses.second = address;
+      personNames.second = name;
+      return 'second';
+    }
+  }
+  return 'second';
+}
+
+function initializeParticipants() {
+  personNames.first = getSelfName();
+  participantAddresses.first = getSelfAddress();
+  document.querySelector('#participant-names').textContent = personNames.first;
+  document.querySelector('#participant-count').textContent = 'Delta Chat';
+  updateParticipantUI();
+}
+
+function updateParticipantUI() {
+  document.querySelectorAll('[data-person-name]').forEach(element => {
+    const person = element.dataset.personName;
+    if (personNames[person]) element.textContent = personNames[person];
+  });
+  document.querySelectorAll('[data-person], [data-target]').forEach(button => {
+    const person = button.dataset.person || button.dataset.target;
+    if (person && personNames[person]) {
+      const avatar = button.querySelector('.avatar');
+      if (avatar) avatar.textContent = getPersonInitial(person);
+      const textNode = [...button.childNodes].find(node => node.nodeType === Node.TEXT_NODE);
+      if (textNode) textNode.textContent = ` ${personNames[person]}`;
+      else if (!avatar) button.textContent = personNames[person];
+    }
+  });
+
+  const avatars = document.querySelector('#participant-avatars');
+  if (avatars) {
+    avatars.replaceChildren();
+    people.forEach((person, index) => {
+      if (index === 1 && personNames.second === 'Person 2') return;
+      const avatar = document.createElement('span');
+      avatar.className = `avatar ${index === 0 ? 'avatar-peach' : 'avatar-blue'}`;
+      avatar.textContent = getPersonInitial(person);
+      avatars.append(avatar);
+    });
+  }
+
+  const names = people
+    .map(person => personNames[person])
+    .filter(name => name && name !== 'Person 2');
+  document.querySelector('#participant-names').textContent = names.join(' & ');
+
+  const profile = document.querySelector('#sidebar-profile');
+  if (profile) {
+    profile.replaceChildren();
+    const avatar = document.createElement('span');
+    avatar.className = 'avatar avatar-peach';
+    avatar.textContent = getPersonInitial('first');
+    const copy = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = personNames.first;
+    const label = document.createElement('small');
+    label.textContent = 'Dein Delta-Chat-Profil';
+    copy.append(name, label);
+    profile.append(avatar, copy);
+  }
+}
 
 function getQuestions() {
   return valueSections.flatMap((section, sectionIndex) =>
@@ -201,20 +305,20 @@ function updateProgress() {
     document.querySelector(`#${person}-progress-text`).textContent = `${count} von ${total} beantwortet`;
     document.querySelector(`#${person}-progress`).style.width = `${count / total * 100}%`;
   }
-  const combined = counts.mara + counts.alex;
+  const combined = counts.first + counts.second;
   const percent = Math.round(combined / (total * 2) * 100);
   document.querySelector('#total-progress').textContent = `${percent}%`;
   document.querySelector('#total-progress-bar').style.width = `${percent}%`;
   document.querySelector('#answered-label').textContent = `${counts[currentPerson]} von ${total} beantwortet`;
-  const compared = allQuestions.filter(question => answers.mara[question.id] && answers.alex[question.id]);
-  const matches = compared.filter(question => answers.mara[question.id] === answers.alex[question.id]).length;
+  const compared = allQuestions.filter(question => answers.first[question.id] && answers.second[question.id]);
+  const matches = compared.filter(question => answers.first[question.id] === answers.second[question.id]).length;
   document.querySelector('#match-count').textContent = compared.length ? `${matches}/${compared.length}` : '–';
   document.querySelector('#compare-button').textContent = compared.length ? 'Eure Antworten ansehen →' : 'Zum Vergleich →';
 }
 
 function selectPerson(person) {
   currentPerson = person;
-  document.querySelector('#current-respondent').innerHTML = `${personNames[person]} <span class="chevron">⌄</span>`;
+  document.querySelector('#current-respondent').replaceChildren(document.createTextNode(personNames[person]), Object.assign(document.createElement('span'), { className: 'chevron', textContent: '⌄' }));
   document.querySelectorAll('.person-chip').forEach(button => {
     const selected = button.dataset.person === person;
     button.classList.toggle('selected', selected);
@@ -225,7 +329,7 @@ function selectPerson(person) {
 }
 
 function showResults() {
-  const compared = allQuestions.filter(question => answers.mara[question.id] && answers.alex[question.id]);
+  const compared = allQuestions.filter(question => answers.first[question.id] && answers.second[question.id]);
   const resultsList = document.querySelector('#results-list');
   resultsList.replaceChildren();
   if (!compared.length) {
@@ -241,19 +345,25 @@ function showResults() {
       title.textContent = question.text;
       const responseRow = document.createElement('div');
       responseRow.className = 'result-answers';
-      const maraAnswer = document.createElement('span');
-      maraAnswer.textContent = `Mara: ${answers.mara[question.id]}`;
-      const alexAnswer = document.createElement('span');
-      alexAnswer.textContent = `Alex: ${answers.alex[question.id]}`;
-      if (answers.mara[question.id] === answers.alex[question.id]) {
-        maraAnswer.classList.add('same');
-        alexAnswer.classList.add('same');
+      const firstAnswer = document.createElement('span');
+      firstAnswer.textContent = `${personNames.first}: ${answers.first[question.id]}`;
+      const secondAnswer = document.createElement('span');
+      secondAnswer.textContent = `${personNames.second}: ${answers.second[question.id]}`;
+      if (answers.first[question.id] === answers.second[question.id]) {
+        firstAnswer.classList.add('same');
+        secondAnswer.classList.add('same');
       }
-      responseRow.append(maraAnswer, alexAnswer);
+      responseRow.append(firstAnswer, secondAnswer);
       item.append(title, responseRow);
       resultsList.append(item);
     });
   }
+  const matches = compared.filter(question => answers.first[question.id] === answers.second[question.id]).length;
+  sendSharedUpdate({
+    type: 'value-results',
+    compared: compared.length,
+    matches
+  }, `Werte-Check: ${matches} von ${compared.length} Antworten stimmen überein.`);
   document.querySelector('#results-dialog').showModal();
 }
 
@@ -274,7 +384,14 @@ function sendSharedUpdate(data, description) {
   sentUpdateIds.add(eventId);
   try {
     const result = webxdcApi.sendUpdate({
-      payload: { app: 'zwischen-uns', version: 1, eventId, ...data }
+      payload: {
+        app: 'zwischen-uns',
+        version: 1,
+        eventId,
+        senderName: getSelfName(),
+        senderAddress: getSelfAddress(),
+        ...data
+      }
     }, description);
     if (result && typeof result.catch === 'function') {
       result.catch(() => {
@@ -342,12 +459,21 @@ function receiveSharedUpdate(update) {
     sentUpdateIds.delete(data.eventId);
     return;
   }
+  const sender = identifySender(update);
+  if (data.senderName) {
+    if (sender === 'first' && personNames.first === 'Person 1') personNames.first = data.senderName;
+    if (sender === 'second') {
+      personNames.second = data.senderName;
+      participantAddresses.second = data.senderAddress || update?.authorAddr || participantAddresses.second;
+    }
+  }
+  updateParticipantUI();
 
   if (data.type === 'value-answer') {
     const questionExists = allQuestions.some(question => question.id === data.questionId);
     const question = allQuestions.find(item => item.id === data.questionId);
-    if (!people.includes(data.person) || !questionExists || !question.options.includes(data.answer)) return;
-    answers[data.person][data.questionId] = data.answer;
+    if (!people.includes(sender) || !questionExists || !question.options.includes(data.answer)) return;
+    answers[sender][data.questionId] = data.answer;
     renderValueQuestions();
     updateProgress();
   } else if (data.type === 'reflection-answer') {
@@ -544,6 +670,12 @@ function showReflectionResults() {
     item.append(title, responseRow);
     resultRows.append(item);
   });
+  sendSharedUpdate({
+    type: 'reflection-results',
+    target: reflectionTarget,
+    matches,
+    compared: compared.length
+  }, `Eigen- & Fremdbild: ${matches} von ${compared.length} Einschätzungen stimmen überein.`);
   document.querySelector('#reflection-dialog').showModal();
 }
 
@@ -652,12 +784,14 @@ function renderQuiz() {
 }
 
 function otherPerson(person) {
-  return person === 'mara' ? 'alex' : 'mara';
+  return person === 'first' ? 'second' : 'first';
 }
 
 function updateScores() {
-  document.querySelector('#mara-score').textContent = quiz.scores.mara;
-  document.querySelector('#alex-score').textContent = quiz.scores.alex;
+  document.querySelector('#first-score').textContent = quiz.scores.first;
+  document.querySelector('#second-score').textContent = quiz.scores.second;
+  document.querySelector('[data-score-name="first"]').textContent = personNames.first;
+  document.querySelector('[data-score-name="second"]').textContent = personNames.second;
 }
 
 function handleQuizAction() {
@@ -698,6 +832,10 @@ function handleQuizAction() {
     quiz.index += 1;
     if (quiz.index >= quizQuestions.length) {
       quiz.complete = true;
+      sendSharedUpdate({
+        type: 'quiz-complete',
+        scores: { ...quiz.scores }
+      }, `Wie gut kennt ihr euch? Punkte: ${personNames.first} ${quiz.scores.first} : ${quiz.scores.second} ${personNames.second}.`);
     } else {
       quiz.subject = otherPerson(quiz.subject);
       quiz.phase = 'subject';
@@ -720,11 +858,11 @@ function resetQuiz(broadcast = true, gameId = makeUniqueId()) {
   quiz.phase = 'subject';
   quiz.selected = null;
   quiz.subjectAnswer = null;
-  quiz.scores.mara = 0;
-  quiz.scores.alex = 0;
+  quiz.scores.first = 0;
+  quiz.scores.second = 0;
   quiz.scoredRounds.clear();
   quiz.complete = false;
-  quiz.subject = 'mara';
+  quiz.subject = 'first';
   quiz.gameId = gameId;
   privateQuizData.answers = {};
   persistPrivateQuizData();
@@ -745,29 +883,23 @@ document.querySelector('#reflection-action').addEventListener('click', handleRef
 document.querySelector('#reflection-dialog-done').addEventListener('click', () => document.querySelector('#reflection-dialog').close());
 document.querySelector('#quiz-action').addEventListener('click', handleQuizAction);
 document.querySelector('#quiz-reset').addEventListener('click', resetQuiz);
-document.querySelector('#share-button').addEventListener('click', async () => {
-  const shareData = { title: 'Zwischen uns', text: 'Lust auf ein kleines Spiel, um uns besser kennenzulernen?' };
-  if (navigator.share) {
-    try {
-      await navigator.share(shareData);
-    } catch (error) {
-      if (error.name !== 'AbortError') showToast('Teilen war gerade nicht möglich.');
-    }
-  } else if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(`${shareData.text} ${window.location.href}`);
-      showToast('Einladungslink wurde kopiert.');
-    } catch {
-      showToast('Der Einladungslink konnte nicht kopiert werden.');
-    }
-  } else {
-    showToast('Teilen ist in diesem Browser nicht verfügbar.');
+document.querySelector('#share-button').addEventListener('click', () => {
+  if (!webxdcApi) {
+    showToast('Diese Runde ist nur außerhalb eines Delta-Chats lokal geöffnet.');
+    return;
   }
+  sendSharedUpdate({
+    type: 'round-post',
+    message: 'Wir haben unsere Runde in Zwischen uns gespielt.'
+  }, 'Zwischen uns: Unsere gemeinsame Runde wurde in den Chat gepostet.');
+  showToast('Die Runde wurde in den Delta Chat gepostet.');
 });
 
+initializeParticipants();
 renderValueQuestions();
 updateProgress();
 renderQuiz();
+updateScores();
 renderReflection();
 
 if (webxdcApi) {

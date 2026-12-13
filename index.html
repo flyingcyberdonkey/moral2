@@ -18,10 +18,8 @@
         </a>
         <div class="sidebar-label">EURE RUNDE</div>
         <div class="room-card">
-          <div class="avatar-stack" aria-hidden="true">
-            <span class="avatar avatar-peach">M</span><span class="avatar avatar-blue">A</span>
-          </div>
-          <div><strong>Mara &amp; Alex</strong><small>Gruppenchat · 2 Personen</small></div>
+          <div class="avatar-stack" aria-hidden="true" id="participant-avatars"></div>
+          <div><strong id="participant-names">Im Delta Chat</strong><small id="participant-count">Gruppenchat</small></div>
           <span class="online-dot" aria-label="online"></span>
         </div>
         <div class="sidebar-label games-label">SPIELE</div>
@@ -43,11 +41,7 @@
           <span class="note-sparkle" aria-hidden="true">✳</span>
           <p>Neugierig sein, ohne zu urteilen. Unterschiedliche Antworten sind ein Anfang für ein gutes Gespräch.</p>
         </div>
-        <div class="sidebar-profile">
-          <span class="avatar avatar-peach">M</span>
-          <div><strong>Mara</strong><small>Dein Spielprofil</small></div>
-          <button class="more-button" aria-label="Weitere Optionen">···</button>
-        </div>
+        <div class="sidebar-profile" id="sidebar-profile"></div>
       </aside>
 
       <main class="main-content">
@@ -55,7 +49,7 @@
           <div class="breadcrumb"><span>Spiele</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Werte-Check</strong></div>
           <div class="topbar-right">
             <span class="saved-status"><span class="saved-dot"></span><span id="connection-status">Lokale Demo</span></span>
-            <button class="share-button" id="share-button"><span aria-hidden="true">↗</span> Runde teilen</button>
+            <button class="share-button" id="share-button"><span aria-hidden="true">↗</span> Ergebnis in den Chat</button>
           </div>
         </header>
 
@@ -69,10 +63,10 @@
           <div class="values-layout">
             <div class="question-column">
               <div class="responding-bar">
-                <div class="responding-copy"><span class="tiny-label">ANTWORTET GERADE</span><span id="current-respondent" class="respondent-name">Mara <span class="chevron">⌄</span></span></div>
+                <div class="responding-copy"><span class="tiny-label">ANTWORTET GERADE</span><span id="current-respondent" class="respondent-name">Person 1 <span class="chevron">⌄</span></span></div>
                 <div class="person-switch" role="group" aria-label="Person auswählen">
-                  <button class="person-chip selected" data-person="mara"><span class="avatar avatar-peach avatar-small">M</span> Mara</button>
-                  <button class="person-chip" data-person="alex"><span class="avatar avatar-blue avatar-small">A</span> Alex</button>
+                  <button class="person-chip selected" data-person="first"><span class="avatar avatar-peach avatar-small">P</span> Person 1</button>
+                  <button class="person-chip" data-person="second"><span class="avatar avatar-blue avatar-small">P</span> Person 2</button>
                 </div>
               </div>
               <div class="section-heading">
@@ -89,8 +83,8 @@
                 <h3>Schritt für<br>Schritt näher.</h3>
                 <p>Beantwortet die Fragen in eurem Tempo. Es gibt kein Richtig oder Falsch.</p>
                 <div class="progress-people">
-                  <div class="progress-person"><span class="avatar avatar-peach">M</span><span><strong>Mara</strong><small id="mara-progress-text">0 Antworten</small></span><span class="mini-progress"><i id="mara-progress"></i></span></div>
-                  <div class="progress-person"><span class="avatar avatar-blue">A</span><span><strong>Alex</strong><small id="alex-progress-text">0 Antworten</small></span><span class="mini-progress"><i id="alex-progress"></i></span></div>
+                  <div class="progress-person"><span class="avatar avatar-peach">P</span><span><strong class="person-name" data-person-name="first">Person 1</strong><small id="first-progress-text">0 Antworten</small></span><span class="mini-progress"><i id="first-progress"></i></span></div>
+                  <div class="progress-person"><span class="avatar avatar-blue">P</span><span><strong class="person-name" data-person-name="second">Person 2</strong><small id="second-progress-text">0 Antworten</small></span><span class="mini-progress"><i id="second-progress"></i></span></div>
                 </div>
                 <div class="progress-total"><span>Gemeinsamer Fortschritt</span><strong id="total-progress">0%</strong></div>
                 <div class="total-track"><i id="total-progress-bar"></i></div>
@@ -128,11 +122,11 @@
             <aside class="quiz-side">
               <div class="score-card">
                 <span class="tiny-label">EURE PUNKTE</span>
-                <div class="score-display"><div><span class="avatar avatar-peach">M</span><strong id="mara-score">0</strong></div><span class="score-colon">:</span><div><span class="avatar avatar-blue">A</span><strong id="alex-score">0</strong></div></div>
-                <div class="score-names"><span>Mara</span><span>Alex</span></div>
+                <div class="score-display"><div><span class="avatar avatar-peach">P</span><strong id="first-score">0</strong></div><span class="score-colon">:</span><div><span class="avatar avatar-blue">P</span><strong id="second-score">0</strong></div></div>
+                <div class="score-names"><span data-score-name="first">Person 1</span><span data-score-name="second">Person 2</span></div>
                 <p>Ein Punkt für jede Antwort, die ihr erratet. Aber der beste Gewinn ist die Überraschung.</p>
               </div>
-              <div class="quiz-how"><div class="how-icon" aria-hidden="true">↗</div><h3>So geht’s</h3><ol><li><span>1</span> Mara beantwortet die Frage für sich.</li><li><span>2</span> Alex tippt, was Mara gewählt hat.</li><li><span>3</span> Auflösen, Punkt zählen &amp; tauschen!</li></ol></div>
+              <div class="quiz-how"><div class="how-icon" aria-hidden="true">↗</div><h3>So geht’s</h3><ol><li><span>1</span> Eine Person beantwortet die Frage für sich.</li><li><span>2</span> Die andere Person tippt auf die Antwort.</li><li><span>3</span> Auflösen, Punkt zählen &amp; tauschen!</li></ol></div>
               <button class="reset-button" id="quiz-reset">↻ <span>Spiel neu starten</span></button>
             </aside>
           </div>
@@ -149,12 +143,12 @@
               <div class="responding-bar reflection-target-bar">
                 <div class="responding-copy"><span class="tiny-label">PERSON IM MITTELPUNKT</span><span class="respondent-name">Wen möchtet ihr besser verstehen?</span></div>
                 <div class="person-switch" role="group" aria-label="Person im Mittelpunkt auswählen">
-                  <button class="person-chip selected" data-target="mara" aria-pressed="true"><span class="avatar avatar-peach avatar-small">M</span> Mara</button>
-                  <button class="person-chip" data-target="alex" aria-pressed="false"><span class="avatar avatar-blue avatar-small">A</span> Alex</button>
+                  <button class="person-chip selected" data-target="first" aria-pressed="true"><span class="avatar avatar-peach avatar-small">P</span> Person 1</button>
+                  <button class="person-chip" data-target="second" aria-pressed="false"><span class="avatar avatar-blue avatar-small">P</span> Person 2</button>
                 </div>
               </div>
               <div class="reflection-stepbar">
-                <div><span class="step-number" id="reflection-step-number">1</span><span><strong id="reflection-step-title">Mara schätzt sich selbst ein</strong><small id="reflection-step-description">Wie sie sich selbst erlebt.</small></span></div>
+                <div><span class="step-number" id="reflection-step-number">1</span><span><strong id="reflection-step-title">Person 1 schätzt sich selbst ein</strong><small id="reflection-step-description">Wie die Person sich selbst erlebt.</small></span></div>
                 <span class="section-count" id="reflection-progress-label">0 / 30</span>
               </div>
               <div class="reflection-questions" id="reflection-questions"></div>

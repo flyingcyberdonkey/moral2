@@ -1,15 +1,15 @@
 :root {
   color-scheme: light;
-  --ink: #292a29;
-  --muted: #898985;
-  --soft: #aaa9a1;
-  --green: #526e5a;
-  --green-dark: #3e5745;
-  --paper: #fbfbf8;
-  --line: #ecece6;
-  --sidebar: #f3f4ee;
-  --peach: #eab9a4;
-  --blue: #a9c5cf;
+  --ink: #202a25;
+  --muted: #66726b;
+  --soft: #8b968f;
+  --green: #345b46;
+  --green-dark: #294938;
+  --paper: #f7f8f5;
+  --line: #dde3dc;
+  --sidebar: #eef2ec;
+  --peach: #d9c2a9;
+  --blue: #b8cbd4;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -62,8 +62,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #8da78f; outline-offs
 .eyebrow { display: flex; align-items: center; gap: 9px; }
 .eyebrow-line { width: 18px; height: 1px; background: #a9b5a7; }
 h1, h2, h3, p { margin-top: 0; }
-h1 { margin: 14px 0 8px; font: 600 32px 'Manrope', sans-serif; letter-spacing: -1.5px; color: #333531; }
-h1 em { font-weight: 500; color: #7f9681; }
+h1 { margin: 12px 0 10px; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -1.2px; color: var(--ink); }
+h1 em { font-style: normal; color: var(--green); }
 .page-intro { color: #888981; font-size: 11px; line-height: 1.7; margin: 0; }
 .values-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 44px; margin-top: 30px; align-items: start; }
 .question-column { min-width: 0; }
@@ -84,7 +84,7 @@ h1 em { font-weight: 500; color: #7f9681; }
 .section-heading p { color: #a09f98; font-size: 9px; margin: 0; }
 .section-count { color: #a4a49d; font-size: 9px; letter-spacing: .5px; }
 .question-list { border: 1px solid var(--line); background: #fff; border-radius: 10px; overflow: hidden; }
-.question-group-title { margin: 0; padding: 13px 15px 9px; color: #8c9288; font-size: 9px; font-weight: 700; letter-spacing: .75px; background: #fdfdfa; border-top: 1px solid #f1f1ed; }
+.question-group-title { margin: 0; padding: 14px 15px 10px; color: #647068; font-size: 11px; font-weight: 700; letter-spacing: 0; background: #f6f8f4; border-top: 1px solid #edf0ea; }
 .question-group-title:first-child { border-top: 0; }
 .question-row { padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 14px; border-top: 1px solid #f1f1ed; }
 .question-copy { font-size: 10px; line-height: 1.45; color: #53544f; }
