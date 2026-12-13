@@ -14,4 +14,4 @@ Teile `zwischen-uns.xdc` in einem Gruppenchat. Als Webxdc-App synchronisiert sie
 
 ## Hinweis
 
-Die App verwendet die Demo-Rollen Mara und Alex. Das Eigen- & Fremdbild-Spiel ist kein Diagnose- oder Persönlichkeitstest und vergibt keine psychologischen Etiketten.
+Die Teilnehmernamen werden aus dem Delta-Chat-Profil übernommen. Das Eigen- & Fremdbild-Spiel ist kein Diagnose- oder Persönlichkeitstest und vergibt keine psychologischen Etiketten.
