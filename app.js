@@ -60,7 +60,7 @@ const valueSections = [
 ];
 
 const quizQuestions = [
-  { category: 'KLEINE VORLIEBEN', text: 'Welches Musikgenre läuft bei dir am ehesten?', options: ['Pop', 'Indie / Alternative', 'Hip-Hop', 'Rock', 'Elektronisch', 'Querbeet'] },
+  { category: 'KLEINE VORLIEBEN', text: 'Welches Musikgenre läuft bei dir am ehesten?', options: ['Pop', 'Indie / Alternative', 'Hip-Hop', 'Rock', 'Country', 'Elektronisch', 'Querbeet'] },
   { category: 'ZUHAUSE', text: 'Welches Haustier passt am besten zu dir?', options: ['Hund', 'Katze', 'Beide', 'Lieber keins'] },
   { category: 'GUTER MORGEN', text: 'Was wäre dein perfektes Frühstück?', options: ['Kaffee & Croissant', 'Porridge oder Müsli', 'Herzhaftes Frühstück', 'Nur ein Kaffee'] },
   { category: 'REISELUST', text: 'Wie sieht dein Traumurlaub aus?', options: ['Strand & Sonne', 'Städtereise', 'Natur & Wandern', 'Abenteuerreise', 'Gemütlich daheim'] },
@@ -377,7 +377,7 @@ function showResults() {
     type: 'value-results',
     compared: compared.length,
     matches
-  }, `Werte-Check: ${matches} von ${compared.length} Antworten stimmen überein.`);
+  }, `Werte-Check-Ergebnis: ${matches} von ${compared.length} verglichenen Antworten stimmen überein.`);
   document.querySelector('#results-dialog').showModal();
 }
 
@@ -405,8 +405,9 @@ function sendSharedUpdate(data, description) {
         senderName: getSelfName(),
         senderAddress: getSelfAddress(),
         ...data
-      }
-    }, description);
+      },
+      info: description
+    });
     if (result && typeof result.catch === 'function') {
       result.catch(() => {
         sentUpdateIds.delete(eventId);
@@ -550,15 +551,17 @@ function setMode(mode) {
     know: { element: document.querySelector('#know-view'), title: 'Wie gut kennst du mich?' },
     reflection: { element: document.querySelector('#reflection-view'), title: 'Eigen- & Fremdbild' }
   };
+  if (!views[mode]) return;
+
   Object.entries(views).forEach(([viewMode, view]) => {
     const active = viewMode === mode;
     view.element.classList.toggle('active', active);
     view.element.hidden = !active;
   });
-  document.querySelector('#breadcrumb-current').textContent = views[mode].title;
   document.querySelectorAll('.nav-item').forEach(button => {
     const active = button.dataset.mode === mode;
     button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
@@ -587,10 +590,6 @@ function renderReflection() {
     : isDone ? 'Seht euch an, was übereinstimmt und was nicht.'
       : `Dieselben Fragen – diesmal aus Sicht von ${reviewer}.`;
   document.querySelector('#reflection-progress-label').textContent = `${Object.keys(responseSet).length} / ${reflectionQuestions.length}`;
-  document.querySelector('#reflection-footer-note').textContent = isSelf
-    ? 'Beantwortet alle Fragen, bevor ihr zur Fremdeinschätzung wechselt.'
-    : isDone ? 'Unterschiede sind Gesprächsanlässe, keine Urteile.'
-      : 'Wenn ihr fertig seid, könnt ihr eure Antworten gemeinsam vergleichen.';
   document.querySelector('#reflection-action').innerHTML = isSelf
     ? 'Selbstbild abschließen <span aria-hidden="true">→</span>'
     : isDone ? 'Auswertung ansehen <span aria-hidden="true">→</span>'
@@ -710,91 +709,117 @@ function handleReflectionAction() {
 }
 
 function renderQuiz() {
-  const question = quizQuestions[quiz.index];
+  const questionList = document.querySelector('#quiz-question-list');
+  const currentQuestion = quizQuestions[quiz.index];
+  const waitingForGuess = webxdcApi && quiz.phase === 'guess' && quiz.subjectAnswer !== null;
+
   if (quiz.complete) {
     document.querySelector('#quiz-round').textContent = 'GESCHAFFT!';
     document.querySelector('#quiz-category').textContent = 'EURE RUNDE';
-    document.querySelector('#quiz-question').textContent = 'Danke, dass ihr euch noch besser kennenlernt.';
-    document.querySelector('#quiz-instruction').textContent = 'ZEIT FÜR EINEN KLEINEN AUSTAUSCH';
-    document.querySelector('#quiz-helper').textContent = 'Welche Antwort hat euch am meisten überrascht?';
-    document.querySelector('#quiz-options').replaceChildren();
     document.querySelector('#quiz-step-label').textContent = `${quizQuestions.length} Fragen gespielt`;
     document.querySelector('#quiz-progress').style.width = '100%';
     document.querySelector('#quiz-action').disabled = false;
     document.querySelector('#quiz-action').innerHTML = 'Nochmal spielen <span aria-hidden="true">↻</span>';
-    return;
+  } else {
+    document.querySelector('#quiz-round').textContent = `RUNDE ${String(quiz.index + 1).padStart(2, '0')}`;
+    document.querySelector('#quiz-category').textContent = currentQuestion.category;
+    document.querySelector('#quiz-progress').style.width = `${quiz.index / quizQuestions.length * 100}%`;
+    document.querySelector('#quiz-step-label').textContent = `Frage ${quiz.index + 1} von ${quizQuestions.length}`;
   }
-
-  document.querySelector('#quiz-round').textContent = `RUNDE ${String(quiz.index + 1).padStart(2, '0')}`;
-  document.querySelector('#quiz-category').textContent = question.category;
-  document.querySelector('#quiz-question').textContent = question.text;
-  document.querySelector('#quiz-progress').style.width = `${quiz.index / quizQuestions.length * 100}%`;
-  document.querySelector('#quiz-step-label').textContent = `Frage ${quiz.index + 1} von ${quizQuestions.length}`;
-  const options = document.querySelector('#quiz-options');
-  options.replaceChildren();
-  const waitingForGuess = webxdcApi && quiz.phase === 'guess' && quiz.subjectAnswer !== null;
 
   if (quiz.phase === 'subject') {
-    document.querySelector('#quiz-instruction').textContent = `${personNames[quiz.subject]}: WAS WÜRDEST DU SAGEN?`;
-    document.querySelector('#quiz-helper').textContent = 'Wähle die Antwort, die am besten zu dir passt.';
     document.querySelector('#quiz-action').innerHTML = 'Antwort festhalten <span aria-hidden="true">→</span>';
   } else if (waitingForGuess) {
-    document.querySelector('#quiz-instruction').textContent = `${personNames[quiz.subject]}: DEINE ANTWORT IST GESPEICHERT`;
-    document.querySelector('#quiz-helper').textContent = `Warte, bis ${personNames[otherPerson(quiz.subject)]} den Tipp abgegeben hat.`;
     document.querySelector('#quiz-action').innerHTML = 'Warte auf den Tipp …';
   } else if (quiz.phase === 'guess') {
-    const guesser = otherPerson(quiz.subject);
-    document.querySelector('#quiz-instruction').textContent = `${personNames[guesser]}: WAS HAT ${personNames[quiz.subject].toUpperCase()} GEWÄHLT?`;
-    document.querySelector('#quiz-helper').textContent = 'Tipp auf die Antwort, die du von der anderen Person erwartest.';
     document.querySelector('#quiz-action').innerHTML = 'Tipp abgeben <span aria-hidden="true">→</span>';
   } else if (quiz.phase === 'waiting') {
-    document.querySelector('#quiz-instruction').textContent = 'DEIN TIPP IST ABGEGEBEN';
-    document.querySelector('#quiz-helper').textContent = `Warte auf ${personNames[quiz.subject]}, um die Antwort aufzulösen.`;
     document.querySelector('#quiz-action').innerHTML = 'Warte auf Auflösung …';
-  } else if (quiz.phase === 'complete') {
-    document.querySelector('#quiz-instruction').textContent = 'DIE RUNDE IST BEENDET';
-    document.querySelector('#quiz-helper').textContent = 'Ihr könnt die Runde gemeinsam neu starten.';
-    document.querySelector('#quiz-action').innerHTML = 'Nochmal spielen <span aria-hidden="true">↻</span>';
-  } else {
-    document.querySelector('#quiz-instruction').textContent = 'DAS HATTE SICH DIE ANDERE PERSON GEDACHT …';
-    document.querySelector('#quiz-helper').textContent = quiz.selected === quiz.subjectAnswer
-      ? 'Volltreffer! Ihr kennt euch richtig gut.'
-      : `Die Antwort war: ${quiz.subjectAnswer}. Was denkt ihr über den Unterschied?`;
+  } else if (quiz.phase === 'reveal') {
     document.querySelector('#quiz-action').innerHTML = 'Nächste Frage <span aria-hidden="true">→</span>';
+  } else if (!quiz.complete) {
+    document.querySelector('#quiz-action').innerHTML = 'Antwort wählen <span aria-hidden="true">→</span>';
   }
 
-  if (waitingForGuess || quiz.phase === 'waiting' || quiz.phase === 'complete') {
-    document.querySelector('#quiz-action').disabled = true;
-    return;
-  }
+  questionList.replaceChildren();
+  quizQuestions.forEach((question, index) => {
+    const active = !quiz.complete && index === quiz.index;
+    const card = document.createElement('article');
+    card.className = `quiz-question-item${active ? ' active' : ''}${quiz.complete || index < quiz.index ? ' finished' : ''}`;
 
-  question.options.forEach(option => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'quiz-option';
-    button.textContent = option;
-    if (quiz.phase === 'guess' && quiz.selected === option) button.classList.add('selected');
-    if (quiz.phase === 'reveal' && option === quiz.subjectAnswer) button.classList.add('correct');
-    if (quiz.phase === 'reveal' && option === quiz.selected && quiz.selected !== quiz.subjectAnswer) button.classList.add('incorrect');
-    button.disabled = quiz.phase === 'reveal';
-    button.addEventListener('click', () => {
-      if (quiz.phase === 'subject') {
-        quiz.subjectAnswer = option;
-        if (webxdcApi) {
-          privateQuizData.answers[`${quiz.gameId}:${quiz.index}:${quiz.subject}`] = option;
-          persistPrivateQuizData();
-        }
+    const heading = document.createElement('div');
+    heading.className = 'quiz-question-heading';
+    const number = document.createElement('span');
+    number.className = 'quiz-question-number';
+    number.textContent = String(index + 1).padStart(2, '0');
+    const category = document.createElement('span');
+    category.className = 'quiz-question-category';
+    category.textContent = question.category;
+    const status = document.createElement('span');
+    status.className = 'quiz-question-status';
+    status.textContent = quiz.complete || index < quiz.index ? 'Erledigt' : active ? 'Aktuelle Frage' : 'Kommt danach';
+    heading.append(number, category, status);
+
+    const title = document.createElement('h2');
+    title.className = 'quiz-question-title';
+    title.textContent = question.text;
+    card.append(heading, title);
+
+    if (active) {
+      const instruction = document.createElement('p');
+      instruction.className = 'quiz-question-instruction';
+      if (quiz.phase === 'subject' || waitingForGuess) {
+        instruction.textContent = quiz.phase === 'subject'
+          ? `${personNames[quiz.subject]}: Wähle deine Antwort.`
+          : `Deine Antwort ist gespeichert. Warte auf ${personNames[otherPerson(quiz.subject)]}.`;
+      } else if (quiz.phase === 'guess') {
+        instruction.textContent = `${personNames[otherPerson(quiz.subject)]}: Was hat ${personNames[quiz.subject]} gewählt?`;
+      } else if (quiz.phase === 'waiting') {
+        instruction.textContent = `Dein Tipp ist abgegeben. Warte auf ${personNames[quiz.subject]} zur Auflösung.`;
+      } else {
+        instruction.textContent = quiz.selected === quiz.subjectAnswer
+          ? 'Volltreffer! Ihr kennt euch richtig gut.'
+          : `Die Antwort war: ${quiz.subjectAnswer}. Was denkt ihr über den Unterschied?`;
       }
-      quiz.selected = option;
-      document.querySelectorAll('.quiz-option').forEach(choice => {
-        choice.classList.toggle('selected', choice.textContent === option);
-      });
-      document.querySelector('#quiz-action').disabled = false;
-    });
-    options.append(button);
+      card.append(instruction);
+
+      const options = document.createElement('div');
+      options.className = 'quiz-options';
+      if (!waitingForGuess && quiz.phase !== 'waiting' && !quiz.complete) {
+        question.options.forEach(option => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'quiz-option';
+          button.textContent = option;
+          if (quiz.phase === 'guess' && quiz.selected === option) button.classList.add('selected');
+          if (quiz.phase === 'reveal' && option === quiz.subjectAnswer) button.classList.add('correct');
+          if (quiz.phase === 'reveal' && option === quiz.selected && quiz.selected !== quiz.subjectAnswer) button.classList.add('incorrect');
+          button.disabled = quiz.phase === 'reveal';
+          button.addEventListener('click', () => {
+            if (quiz.phase === 'subject') {
+              quiz.subjectAnswer = option;
+              if (webxdcApi) {
+                privateQuizData.answers[`${quiz.gameId}:${quiz.index}:${quiz.subject}`] = option;
+                persistPrivateQuizData();
+              }
+            }
+            quiz.selected = option;
+            renderQuiz();
+          });
+          options.append(button);
+        });
+      }
+      if (options.children.length) card.append(options);
+    }
+
+    questionList.append(card);
   });
 
-  document.querySelector('#quiz-action').disabled = quiz.phase === 'reveal' ? false : quiz.selected === null;
+  if (quiz.complete) {
+    document.querySelector('#quiz-action').disabled = false;
+  } else {
+    document.querySelector('#quiz-action').disabled = waitingForGuess || quiz.phase === 'waiting' || (quiz.phase !== 'reveal' && quiz.selected === null);
+  }
 }
 
 function otherPerson(person) {

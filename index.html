@@ -80,12 +80,7 @@
             <div class="quiz-card">
               <div class="quiz-top"><span class="quiz-round" id="quiz-round">RUNDE 01</span><span class="quiz-category" id="quiz-category">KLEINE VORLIEBEN</span></div>
               <div class="quiz-progress-track"><i id="quiz-progress"></i></div>
-              <div class="quiz-question-wrap">
-                <span class="tiny-label" id="quiz-instruction">DEINE ANTWORT</span>
-                <h2 id="quiz-question"></h2>
-                <p class="quiz-helper" id="quiz-helper">Wähle die Antwort, die am besten zu dir passt.</p>
-                <div id="quiz-options" class="quiz-options"></div>
-              </div>
+              <div id="quiz-question-list" class="quiz-question-list" aria-label="Alle Fragen"></div>
               <div class="quiz-bottom"><span id="quiz-step-label">Frage 1 von 10</span><button class="primary-button" id="quiz-action" disabled>Antwort wählen <span aria-hidden="true">→</span></button></div>
             </div>
             <aside class="quiz-side">
@@ -122,19 +117,9 @@
               </div>
               <div class="reflection-questions" id="reflection-questions"></div>
               <div class="reflection-footer">
-                <span id="reflection-footer-note">Beantwortet alle Fragen, bevor ihr zur Fremdeinschätzung wechselt.</span>
                 <button class="primary-button" id="reflection-action" disabled>Selbstbild abschließen <span aria-hidden="true">→</span></button>
               </div>
             </div>
-            <aside class="reflection-aside">
-              <div class="reflection-info-card">
-                <span class="tiny-label">SO LÄUFT’S</span>
-                <div class="reflection-mini-step"><span>1</span><p><strong>Selbstbild</strong><br>Die Person im Mittelpunkt antwortet für sich.</p></div>
-                <div class="reflection-mini-step"><span>2</span><p><strong>Fremdbild</strong><br>Die andere Person beantwortet dieselben Fragen über sie.</p></div>
-                <div class="reflection-mini-step"><span>3</span><p><strong>Abgleich</strong><br>Gemeinsamkeiten und Unterschiede werden sichtbar.</p></div>
-              </div>
-              <div class="reflection-note"><span aria-hidden="true">☼</span><p><strong>Mit Neugier statt Urteil.</strong><br>Unterschiede sind Gesprächseinstiege, keine Beweise oder Diagnosen.</p></div>
-            </aside>
           </div>
         </section>
       </main>
