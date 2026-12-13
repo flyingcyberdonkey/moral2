@@ -1,0 +1,26 @@
+kind: pipeline
+type: docker
+name: build-xdc
+
+steps:
+  - name: build
+    image: alpine:3.20
+    commands:
+      - apk add --no-cache zip
+      - chmod +x scripts/build-xdc.sh
+      - ./scripts/build-xdc.sh
+      - ls -l dist
+      - cat dist/zwischen-uns.xdc.sha256
+
+  - name: github-release
+    image: woodpeckerci/plugin-github-release
+    settings:
+      api_key:
+        from_secret: github_token
+      files:
+        - dist/zwischen-uns.xdc
+        - dist/zwischen-uns.xdc.sha256
+      title: Zwischen uns ${CI_COMMIT_TAG}
+    when:
+      event:
+        - tag

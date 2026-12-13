@@ -12,6 +12,18 @@ Teile `zwischen-uns.xdc` in einem Gruppenchat. Als Webxdc-App synchronisiert sie
 
 Öffne `index.html` in einem aktuellen Browser. Ohne Delta Chat funktioniert die App als lokale Demo; Änderungen werden dann nicht zwischen Geräten geteilt.
 
+## XDC-Paket bauen
+
+Lokal kann das Paket mit folgendem Befehl gebaut werden:
+
+```sh
+./scripts/build-xdc.sh
+```
+
+Die Datei liegt danach unter `dist/zwischen-uns.xdc`. Zusätzlich entsteht `dist/zwischen-uns.xdc.sha256`.
+
+Die Woodpecker-Pipeline in `.woodpecker.yml` baut und prüft das Paket bei Pushes und Pull Requests. Bei einem Git-Tag veröffentlicht die Pipeline die XDC-Datei und die Prüfsumme als GitHub-Release. Dafür benötigt Woodpecker ein Secret namens `github_token` mit Repository-Rechten für Releases.
+
 ## Hinweis
 
 Die Teilnehmernamen werden aus dem Delta-Chat-Profil übernommen. Das Eigen- & Fremdbild-Spiel ist kein Diagnose- oder Persönlichkeitstest und vergibt keine psychologischen Etiketten.
