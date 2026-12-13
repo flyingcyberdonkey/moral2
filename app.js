@@ -135,6 +135,7 @@ function getSelfName() {
       const name = webxdcApi.selfName();
       if (typeof name === 'string' && name.trim()) return name.trim();
     }
+    if (typeof webxdcApi?.selfName === 'string' && webxdcApi.selfName.trim()) return webxdcApi.selfName.trim();
   } catch {}
   return 'Du';
 }
@@ -152,7 +153,8 @@ function getSelfAddress() {
 }
 
 function identifySender(update) {
-  const address = update?.authorAddr || update?.author?.addr || null;
+  const data = update?.payload;
+  const address = data?.senderAddress || update?.authorAddr || update?.author?.addr || null;
   const name = update?.authorName || update?.author?.name || null;
   const selfAddress = getSelfAddress();
 
