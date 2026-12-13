@@ -4,6 +4,8 @@ Eine kleine, browserbasierte Gesprächsspiel-Demo für zwei Personen. Sie enthä
 
 Beim Eigen- & Fremdbild-Check schätzt sich die ausgewählte Person zuerst anhand von 30 Aussagen zu Beziehungsmustern selbst ein. Danach beantwortet die andere Person dieselben Fragen über sie. Die Auswertung zeigt Übereinstimmungen und Unterschiede; „Kann ich nicht einschätzen“ wird dabei nicht als Abweichung gewertet. Das Spiel ist kein Diagnose- oder Persönlichkeitstest und vergibt keine psychologischen Etiketten.
 
+Mit „Eigen- & Fremdbild zurücksetzen“ lassen sich die Antworten und Ergebnisse beider Personen löschen und die Durchgänge neu beginnen. In Delta Chat wird das Zurücksetzen mit der anderen Person geteilt.
+
 ## Delta Chat
 
 Teile `zwischen-uns.xdc` in einem Gruppenchat. Als Webxdc-App synchronisiert sie Werte-Antworten, Eigen-/Fremdbild-Einschätzungen sowie Quiz-Spielphasen über Delta Chat. Abschließende Ergebnisse werden automatisch gepostet. Die Quiz-Selbstantwort bleibt auf dem Gerät der antwortenden Person, bis der Tipp abgegeben und die Antwort aufgelöst wird.

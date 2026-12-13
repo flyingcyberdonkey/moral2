@@ -576,6 +576,9 @@ function receiveSharedUpdate(update) {
     if (!state || !Number.isInteger(data.index) || data.index < 0 || data.index >= reflectionQuestions.length || !validAnswer) return;
     (isSelf ? state.selfAnswers : state.peerAnswers)[data.index] = data.answer;
     renderReflection();
+  } else if (data.type === 'reflection-reset') {
+    clearReflectionProgress();
+    showToast('Eigen- & Fremdbild für beide Personen zurückgesetzt.');
   } else if (data.type === 'reflection-phase') {
     const state = reflectionState[data.target];
     const phaseOrder = { self: 0, peer: 1, done: 2 };
@@ -792,6 +795,27 @@ function handleReflectionAction() {
   if (state.phase === 'done') showReflectionResults();
 }
 
+function clearReflectionProgress() {
+  for (const target of people) {
+    reflectionState[target].phase = 'self';
+    reflectionState[target].selfAnswers = {};
+    reflectionState[target].peerAnswers = {};
+  }
+  const dialog = document.querySelector('#reflection-dialog');
+  if (dialog.open) dialog.close();
+  renderReflection();
+}
+
+function handleReflectionReset() {
+  if (!window.confirm('Alle Eigen- und Fremdeinschätzungen für beide Personen löschen und neu starten?')) return;
+  clearReflectionProgress();
+  sendSharedUpdate(
+    { type: 'reflection-reset' },
+    'Die Eigen- und Fremdeinschätzungen für beide Personen wurden zurückgesetzt.'
+  );
+  showToast('Eigen- & Fremdbild für beide Personen zurückgesetzt.');
+}
+
 function renderQuiz() {
   const questionList = document.querySelector('#quiz-question-list');
   const currentQuestion = quizQuestions[quiz.index];
@@ -1003,6 +1027,7 @@ document.querySelectorAll('.person-chip[data-target]').forEach(button => button.
 document.querySelector('#compare-button').addEventListener('click', showResults);
 document.querySelector('#dialog-done').addEventListener('click', () => document.querySelector('#results-dialog').close());
 document.querySelector('#reflection-action').addEventListener('click', handleReflectionAction);
+document.querySelector('#reflection-reset').addEventListener('click', handleReflectionReset);
 document.querySelector('#reflection-dialog-done').addEventListener('click', () => document.querySelector('#reflection-dialog').close());
 document.querySelector('#quiz-action').addEventListener('click', handleQuizAction);
 document.querySelector('#quiz-reset').addEventListener('click', resetQuiz);
