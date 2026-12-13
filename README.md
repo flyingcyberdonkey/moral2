@@ -10,7 +10,7 @@ Teile `zwischen-uns.xdc` in einem Gruppenchat. Als Webxdc-App synchronisiert sie
 
 ## Lokal testen
 
-Öffne `index.html` in einem aktuellen Browser. Ohne Delta Chat funktioniert die App als lokale Demo; Änderungen werden dann nicht zwischen Geräten geteilt.
+Öffne `index.html` in einem aktuellen Browser. Ohne Delta Chat funktioniert die App als lokale Demo; Werte- und Eigen-/Fremdbild-Antworten bleiben lokal im Browser gespeichert und werden nicht zwischen Geräten geteilt.
 
 ## XDC-Paket bauen
 

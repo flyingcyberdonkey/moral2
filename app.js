@@ -160,23 +160,38 @@ function identifySender(update) {
   const name = data?.senderName || update?.authorName || update?.author?.name || null;
   const selfAddress = getSelfAddress();
 
-  if (address && address === selfAddress) return 'first';
-  if (!address && name && name === personNames.first) return 'first';
-  if (participantAddresses.second && address && participantAddresses.second === address) return 'second';
+  let person = address && address === participantAddresses.first ? 'first'
+    : address && address === participantAddresses.second ? 'second'
+      : !address && name === personNames.first ? 'first'
+        : !address && name === personNames.second ? 'second'
+          : null;
 
-  if (name) {
-    if (!participantAddresses.first) {
-      participantAddresses.first = address;
-      personNames.first = name;
-      return 'first';
-    }
-    if (participantAddresses.second === null && name !== personNames.first) {
-      participantAddresses.second = address;
-      personNames.second = name;
-      return 'second';
+  if (!person && name && participantAddresses.second === null) {
+    participantAddresses.second = address;
+    personNames.second = name;
+    person = 'second';
+    if (selfAddress && address && address < selfAddress) {
+      swapParticipantSlots();
+      person = 'first';
+    } else if (!selfAddress && personNames.second.toLowerCase() < personNames.first.toLowerCase()) {
+      swapParticipantSlots();
+      person = 'first';
     }
   }
-  return 'second';
+
+  if (person && name) personNames[person] = name;
+  return person;
+}
+
+function swapParticipantSlots() {
+  [personNames.first, personNames.second] = [personNames.second, personNames.first];
+  [participantAddresses.first, participantAddresses.second] = [participantAddresses.second, participantAddresses.first];
+  [answers.first, answers.second] = [answers.second, answers.first];
+  [reflectionState.first, reflectionState.second] = [reflectionState.second, reflectionState.first];
+  [quiz.scores.first, quiz.scores.second] = [quiz.scores.second, quiz.scores.first];
+  quiz.subject = otherPerson(quiz.subject);
+  currentPerson = otherPerson(currentPerson);
+  reflectionTarget = otherPerson(reflectionTarget);
 }
 
 function initializeParticipants() {
@@ -259,6 +274,50 @@ function getQuestions() {
 }
 
 const allQuestions = getQuestions();
+
+function persistLocalProgress() {
+  if (webxdcApi) return;
+  try {
+    window.localStorage.setItem('zwischen-uns.progress.v1', JSON.stringify({ answers, reflectionState }));
+  } catch {
+    showToast('Deine Antworten konnten auf diesem Gerät nicht gespeichert werden.');
+  }
+}
+
+function loadLocalProgress() {
+  if (webxdcApi) return;
+  try {
+    const saved = JSON.parse(window.localStorage.getItem('zwischen-uns.progress.v1') || '{}');
+    for (const person of people) {
+      const savedAnswers = saved.answers?.[person];
+      if (savedAnswers && typeof savedAnswers === 'object') {
+        for (const question of allQuestions) {
+          const answer = savedAnswers[question.id];
+          if (question.options.includes(answer)) answers[person][question.id] = answer;
+        }
+      }
+      const savedReflection = saved.reflectionState?.[person];
+      if (savedReflection && typeof savedReflection === 'object') {
+        const state = reflectionState[person];
+        if (['self', 'peer', 'done'].includes(savedReflection.phase)) state.phase = savedReflection.phase;
+        for (const [key, answer] of Object.entries(savedReflection.selfAnswers || {})) {
+          const index = Number(key);
+          if (Number.isInteger(index) && index >= 0 && index < reflectionQuestions.length && reflectionOptions.includes(answer)) {
+            state.selfAnswers[index] = answer;
+          }
+        }
+        for (const [key, answer] of Object.entries(savedReflection.peerAnswers || {})) {
+          const index = Number(key);
+          if (Number.isInteger(index) && index >= 0 && index < reflectionQuestions.length && (reflectionOptions.includes(answer) || answer === reflectionUnknown)) {
+            state.peerAnswers[index] = answer;
+          }
+        }
+      }
+    }
+  } catch {
+    showToast('Gespeicherte Antworten konnten nicht geladen werden.');
+  }
+}
 
 function renderValueQuestions() {
   questionList.replaceChildren();
@@ -406,6 +465,7 @@ function makeUniqueId() {
 }
 
 function sendSharedUpdate(data, description) {
+  persistLocalProgress();
   if (!webxdcApi) return;
   const eventId = makeUniqueId();
   sentUpdateIds.add(eventId);
@@ -487,17 +547,17 @@ function receiveSharedUpdate(update) {
     sentUpdateIds.delete(data.eventId);
     return;
   }
+  const previousNames = { ...personNames };
+  const previousAddresses = { ...participantAddresses };
   const sender = identifySender(update);
-  const previousSecondName = personNames.second;
-  if (data.senderName) {
-    if (sender === 'first' && personNames.first === 'Person 1') personNames.first = data.senderName;
-    if (sender === 'second') {
-      personNames.second = data.senderName;
-      participantAddresses.second = data.senderAddress || update?.authorAddr || participantAddresses.second;
-    }
-  }
+  const participantOrderChanged = previousAddresses.first !== participantAddresses.first
+    || previousAddresses.second !== participantAddresses.second;
   updateParticipantUI();
-  if (personNames.second !== previousSecondName) {
+  if (participantOrderChanged) {
+    selectPerson(currentPerson);
+    updateScores();
+  }
+  if (participantOrderChanged || personNames.first !== previousNames.first || personNames.second !== previousNames.second) {
     renderQuiz();
     renderReflection();
   }
@@ -561,6 +621,7 @@ function receiveSharedUpdate(update) {
   } else if (data.type === 'quiz-reset') {
     if (typeof data.gameId === 'string') resetQuiz(false, data.gameId);
   }
+  persistLocalProgress();
 }
 
 function setMode(mode) {
@@ -946,6 +1007,7 @@ document.querySelector('#reflection-dialog-done').addEventListener('click', () =
 document.querySelector('#quiz-action').addEventListener('click', handleQuizAction);
 document.querySelector('#quiz-reset').addEventListener('click', resetQuiz);
 
+loadLocalProgress();
 initializeParticipants();
 renderValueQuestions();
 updateProgress();
