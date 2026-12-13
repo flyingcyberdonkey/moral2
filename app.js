@@ -570,7 +570,8 @@ function receiveSharedUpdate(update) {
     renderValueQuestions();
     updateProgress();
   } else if (data.type === 'reflection-answer') {
-    const state = reflectionState[data.target];
+    const target = getReflectionTarget(data);
+    const state = target && reflectionState[target];
     const isSelf = data.phase === 'self';
     const validAnswer = reflectionOptions.includes(data.answer) || (!isSelf && data.answer === reflectionUnknown);
     if (!state || !Number.isInteger(data.index) || data.index < 0 || data.index >= reflectionQuestions.length || !validAnswer) return;
@@ -580,12 +581,14 @@ function receiveSharedUpdate(update) {
     clearReflectionProgress();
     showToast('Eigen- & Fremdbild für beide Personen zurückgesetzt.');
   } else if (data.type === 'reflection-phase') {
-    const state = reflectionState[data.target];
+    const target = getReflectionTarget(data);
+    const state = target && reflectionState[target];
     const phaseOrder = { self: 0, peer: 1, done: 2 };
     if (!state || phaseOrder[data.phase] === undefined || phaseOrder[data.phase] < phaseOrder[state.phase]) return;
     state.phase = data.phase;
+    if (data.phase === 'done') reflectionTarget = target;
     renderReflection();
-    if (data.phase === 'done' && reflectionTarget === data.target) showReflectionResults();
+    if (data.phase === 'done') showReflectionResults();
   } else if (data.type === 'quiz-stage') {
     if (typeof data.gameId !== 'string' || !Number.isInteger(data.index) || data.index < 0 || data.index >= quizQuestions.length || !people.includes(data.subject)) return;
     quiz.gameId = data.gameId;
@@ -710,6 +713,7 @@ function renderReflection() {
         sendSharedUpdate({
           type: 'reflection-answer',
           target: reflectionTarget,
+          targetAddress: participantAddresses[reflectionTarget],
           phase: isSelf ? 'self' : 'peer',
           index,
           answer: option
@@ -771,6 +775,7 @@ function showReflectionResults() {
   sendSharedUpdate({
     type: 'reflection-results',
     target: reflectionTarget,
+    targetAddress: participantAddresses[reflectionTarget],
     matches,
     compared: compared.length,
     targetName,
@@ -789,6 +794,7 @@ function handleReflectionAction() {
   sendSharedUpdate({
     type: 'reflection-phase',
     target: reflectionTarget,
+    targetAddress: participantAddresses[reflectionTarget],
     phase: state.phase
   }, state.phase === 'done' ? 'Die Fremdeinschätzung ist abgeschlossen.' : 'Das Selbstbild ist abgeschlossen.');
   renderReflection();
@@ -932,6 +938,13 @@ function renderQuiz() {
 
 function otherPerson(person) {
   return person === 'first' ? 'second' : 'first';
+}
+
+function getReflectionTarget(data) {
+  if (typeof data.targetAddress === 'string') {
+    return people.find(person => participantAddresses[person] === data.targetAddress) || null;
+  }
+  return people.includes(data.target) ? data.target : null;
 }
 
 function updateScores() {
