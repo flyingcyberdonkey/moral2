@@ -325,8 +325,10 @@ function updateProgress() {
     sendSharedUpdate({
       type: 'value-results',
       compared: total,
-      matches
-    }, `Werte-Check abgeschlossen: ${matches} von ${total} Antworten stimmen überein.`);
+      matches,
+      firstName: personNames.first,
+      secondName: personNames.second
+    }, `Werte-Check abgeschlossen: ${personNames.first} und ${personNames.second} stimmen bei ${matches} von ${total} Fragen überein.`);
   }
 }
 
@@ -376,8 +378,10 @@ function showResults() {
   sendSharedUpdate({
     type: 'value-results',
     compared: compared.length,
-    matches
-  }, `Werte-Check-Ergebnis: ${matches} von ${compared.length} verglichenen Antworten stimmen überein.`);
+    matches,
+    firstName: personNames.first,
+    secondName: personNames.second
+  }, `Werte-Check-Ergebnis: ${personNames.first} und ${personNames.second} stimmen bei ${matches} von ${compared.length} verglichenen Fragen überein.`);
   document.querySelector('#results-dialog').showModal();
 }
 
@@ -565,6 +569,9 @@ function setMode(mode) {
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
+  try {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  } catch {}
 }
 
 function renderReflection() {
@@ -687,8 +694,10 @@ function showReflectionResults() {
     type: 'reflection-results',
     target: reflectionTarget,
     matches,
-    compared: compared.length
-  }, `Eigen- & Fremdbild: ${matches} von ${compared.length} Einschätzungen stimmen überein.`);
+    compared: compared.length,
+    targetName,
+    reviewerName: personNames[otherPerson(reflectionTarget)]
+  }, `Eigen- & Fremdbild abgeschlossen: ${targetName} und ${personNames[otherPerson(reflectionTarget)]} stimmen bei ${matches} von ${compared.length} Einschätzungen überein.`);
   document.querySelector('#reflection-dialog').showModal();
 }
 
