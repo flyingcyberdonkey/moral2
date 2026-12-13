@@ -2,9 +2,9 @@
   color-scheme: light;
   --color-1: #1F4E9C;
   --color-2: #3F78C9;
-  --color-3: #F2C230;
-  --color-4: #FBE29A;
-  --color-5: #FFF8E7;
+  --color-3: #B84A0B;
+  --color-4: #F2C9AD;
+  --color-5: #FFF1E7;
   --ink: #172033;
   --muted: #657083;
   --line: #e6e8ed;
@@ -74,7 +74,7 @@ h1 em { color: var(--color-1); font-style: normal; }
 .question-options { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
 .answer-button { min-height: 38px; border: 1px solid #dfe3e9; border-radius: 7px; background: #fff; padding: 7px 10px; color: #596173; font-size: 11px; cursor: pointer; }
 .answer-button.selected { border-color: var(--color-1); background: var(--color-1); color: #fff; font-weight: 700; }
-.answer-button.selected.disagree { border-color: var(--color-3); background: var(--color-4); color: #6b5412; }
+.answer-button.selected.disagree { border-color: var(--color-3); background: var(--color-4); color: #71350f; }
 .list-footer { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; color: var(--muted); font-size: 10px; }
 .list-footer span:first-child { color: var(--ink); font-weight: 700; }
 
@@ -127,7 +127,7 @@ h1 em { color: var(--color-1); font-style: normal; }
 .quiz-option { min-height: 48px; border: 1px solid #dfe3e9; border-radius: 8px; background: #fff; color: #566070; font-size: 12px; cursor: pointer; }
 .quiz-option.selected { border-color: var(--color-2); background: #edf4ff; color: var(--color-1); font-weight: 700; }
 .quiz-option.correct { border-color: var(--color-1); background: var(--color-1); color: #fff; }
-.quiz-option.incorrect { border-color: var(--color-3); background: var(--color-4); color: #6b5412; }
+.quiz-option.incorrect { border-color: var(--color-3); background: var(--color-4); color: #71350f; }
 .quiz-bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding: 12px 18px; color: var(--muted); font-size: 11px; }
 .primary-button { min-height: 44px; border: 0; border-radius: 8px; background: var(--color-1); color: #fff; padding: 10px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .primary-button:disabled { opacity: .38; cursor: not-allowed; }
