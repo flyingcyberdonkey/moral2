@@ -2,7 +2,7 @@
 
 Eine kleine, browserbasierte Gesprächsspiel-Demo für zwei Personen. Sie enthält einen Werte-Check mit Vergleich der Antworten, das abwechselnde Ratespiel „Wie gut kennst du mich?“ und den Eigen- & Fremdbild-Check.
 
-Beim Eigen- & Fremdbild-Check schätzt sich die ausgewählte Person zuerst anhand von 30 Aussagen zu Beziehungsmustern selbst ein. Danach beantwortet die andere Person dieselben Fragen über sie. Die Auswertung zeigt Übereinstimmungen und Unterschiede; „Kann ich nicht einschätzen“ wird dabei nicht als Abweichung gewertet. Das Spiel ist kein Diagnose- oder Persönlichkeitstest und vergibt keine psychologischen Etiketten.
+Beim Eigen- & Fremdbild-Check schätzt sich die ausgewählte Person zuerst anhand von 30 Aussagen zu Beziehungsmustern selbst ein. Danach schätzt die andere Person dieselben Aussagen über sie ein. In Delta Chat kann jeweils nur das passende Konto antworten: die Person im Mittelpunkt beim Selbstbild, die andere Person beim Fremdbild. Anschließend lässt sich die zweite Person im Mittelpunkt auswählen und der Ablauf wiederholen. Die Auswertung zeigt Übereinstimmungen und Unterschiede; gleiche Antworten zählen unabhängig davon als Übereinstimmung, ob sie positiv oder negativ sind. „Kann ich nicht einschätzen“ wird dabei nicht als Abweichung gewertet. Das Spiel ist kein Diagnose- oder Persönlichkeitstest und vergibt keine psychologischen Etiketten.
 
 Mit „Eigen- & Fremdbild zurücksetzen“ lassen sich die Antworten und Ergebnisse beider Personen löschen und die Durchgänge neu beginnen. In Delta Chat wird das Zurücksetzen mit der anderen Person geteilt.
 

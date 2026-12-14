@@ -73,36 +73,36 @@ const quizQuestions = [
 ];
 
 const reflectionQuestions = [
-  { self: 'Ich würde mich als selbstlosen Menschen beschreiben.', peer: 'Wie selbstlos erlebst du {name} im Alltag?' },
-  { self: 'Ich halte mich für einen besonders freundlichen und rücksichtsvollen Menschen.', peer: 'Wie freundlich und rücksichtsvoll erlebst du {name}?' },
-  { self: 'Ich spreche respektvoll über andere, auch wenn ich enttäuscht oder wütend bin.', peer: 'Wie respektvoll spricht {name} über andere, besonders bei Ärger oder Enttäuschung?' },
-  { self: 'Ich sage offen, was ich möchte, statt andere indirekt dazu zu bringen.', peer: 'Wie direkt sagt {name}, was gewünscht wird, statt andere indirekt zu beeinflussen?' },
-  { self: 'Ich bin ehrlich zu den Menschen, die mir nahestehen.', peer: 'Wie ehrlich erlebst du {name} gegenüber nahestehenden Menschen?' },
-  { self: 'Ich finde, dass ich andere meistens fair behandle.', peer: 'Wie fair behandelt {name} andere aus deiner Sicht?' },
-  { self: 'Ich kann Kritik annehmen, ohne sie sofort als Angriff zu verstehen.', peer: 'Wie gut kann {name} Kritik annehmen, ohne sie sofort als Angriff zu verstehen?' },
-  { self: 'Ich kann zugeben, wenn ich jemandem Unrecht getan habe.', peer: 'Wie gut kann {name} zugeben, anderen Unrecht getan zu haben?' },
-  { self: 'Ich kann mich entschuldigen, ohne meine Verantwortung kleinzureden.', peer: 'Wie übernimmt {name} Verantwortung, wenn eine Entschuldigung angebracht ist?' },
-  { self: 'Wenn ich Hilfe anbiete, erwarte ich dafür keine Gegenleistung.', peer: 'Wie sehr erwartet {name} für angebotene Hilfe eine Gegenleistung?' },
-  { self: 'Ich nehme die Gefühle anderer ernst, auch wenn ich die Situation anders sehe.', peer: 'Wie ernst nimmt {name} die Gefühle anderer, auch bei anderer Meinung?' },
-  { self: 'Ich freue mich ehrlich über die Erfolge anderer.', peer: 'Wie ehrlich freut {name} sich über die Erfolge anderer?' },
-  { self: 'Wenn ich mich übergangen fühle, spreche ich das an, statt andere abzuwerten.', peer: 'Wie reagiert {name}, wenn die Person sich übergangen fühlt?' },
-  { self: 'Ich lasse andere ausreden, bevor ich antworte.', peer: 'Wie gut lässt {name} andere ausreden, bevor die Person antwortet?' },
-  { self: 'Ich respektiere die Grenzen anderer, auch wenn ich enttäuscht bin.', peer: 'Wie respektiert {name} die Grenzen anderer, wenn die Person enttäuscht ist?' },
-  { self: 'Ich kann ein Nein akzeptieren, ohne Druck zu machen.', peer: 'Wie reagiert {name}, wenn jemand Nein sagt?' },
-  { self: 'Ich spreche offen aus, was ich brauche, statt zu erwarten, dass andere es erraten.', peer: 'Wie offen spricht {name} eigene Bedürfnisse aus?' },
-  { self: 'Ich kann Kompromisse eingehen, ohne mich selbst dabei zu übergehen.', peer: 'Wie gut kann {name} Kompromisse eingehen, ohne sich selbst dabei zu übergehen?' },
-  { self: 'Ich übernehme Verantwortung für meinen Anteil an Konflikten.', peer: 'Wie sehr übernimmt {name} Verantwortung für den eigenen Anteil an Konflikten?' },
-  { self: 'Ich respektiere die Privatsphäre anderer.', peer: 'Wie sehr respektiert {name} die Privatsphäre anderer?' },
-  { self: 'Ich mache andere nicht kleiner, um selbst besser dazustehen.', peer: 'Wie spricht {name} über andere, wenn die Person selbst gut dastehen möchte?' },
-  { self: 'Ich kann anerkennen, wenn andere etwas besser können als ich.', peer: 'Wie leicht kann {name} anerkennen, wenn andere etwas besser können?' },
-  { self: 'Ich gebe Feedback freundlich und konkret.', peer: 'Wie freundlich und konkret gibt {name} Feedback?' },
-  { self: 'Ich bleibe auch unter Stress geduldig mit anderen.', peer: 'Wie geduldig bleibt {name} mit anderen, wenn es stressig wird?' },
-  { self: 'Ich sage Bescheid, wenn sich Pläne ändern.', peer: 'Wie zuverlässig sagt {name} Bescheid, wenn sich Pläne ändern?' },
-  { self: 'Ich kann nach einem Streit wieder auf die andere Person zugehen.', peer: 'Wie gut kann {name} nach einem Streit wieder auf die andere Person zugehen?' },
-  { self: 'Ich unterstütze die Ziele anderer, auch wenn sie anders sind als meine.', peer: 'Wie unterstützend ist {name} bei Zielen, die sich von den eigenen unterscheiden?' },
-  { self: 'Ich kann sagen, wenn mich etwas verletzt, statt mich zurückzuziehen, um zu bestrafen.', peer: 'Wie spricht {name} an, wenn die Person verletzt ist?' },
-  { self: 'Ich teile Verantwortung im Alltag fair.', peer: 'Wie fair teilt {name} Verantwortung im Alltag?' },
-  { self: 'Ich kann mich über eigene Stärken freuen, ohne mich anderen überlegen zu fühlen.', peer: 'Wie geht {name} mit eigenen Stärken und den Stärken anderer um?' }
+  { self: 'Ich würde mich als selbstlosen Menschen beschreiben.', peer: 'Du erlebst {name} im Alltag als selbstlosen Menschen.' },
+  { self: 'Ich halte mich für einen besonders freundlichen und rücksichtsvollen Menschen.', peer: 'Du erlebst {name} als besonders freundlich und rücksichtsvoll.' },
+  { self: 'Ich spreche respektvoll über andere, auch wenn ich enttäuscht oder wütend bin.', peer: 'Du erlebst, dass {name} respektvoll über andere spricht, auch bei Ärger oder Enttäuschung.' },
+  { self: 'Ich sage offen, was ich möchte, statt andere indirekt dazu zu bringen.', peer: 'Du erlebst, dass {name} offen sagt, was die Person möchte, statt andere indirekt dazu zu bringen.' },
+  { self: 'Ich bin ehrlich zu den Menschen, die mir nahestehen.', peer: 'Du erlebst {name} als ehrlich gegenüber nahestehenden Menschen.' },
+  { self: 'Ich finde, dass ich andere meistens fair behandle.', peer: 'Du findest, dass {name} andere meistens fair behandelt.' },
+  { self: 'Ich kann Kritik annehmen, ohne sie sofort als Angriff zu verstehen.', peer: 'Du erlebst, dass {name} Kritik annehmen kann, ohne sie sofort als Angriff zu verstehen.' },
+  { self: 'Ich kann zugeben, wenn ich jemandem Unrecht getan habe.', peer: 'Du erlebst, dass {name} zugeben kann, anderen Unrecht getan zu haben.' },
+  { self: 'Ich kann mich entschuldigen, ohne meine Verantwortung kleinzureden.', peer: 'Du erlebst, dass {name} sich entschuldigen kann, ohne die eigene Verantwortung kleinzureden.' },
+  { self: 'Wenn ich Hilfe anbiete, erwarte ich dafür keine Gegenleistung.', peer: 'Du erlebst, dass {name} Hilfe anbietet, ohne eine Gegenleistung zu erwarten.' },
+  { self: 'Ich nehme die Gefühle anderer ernst, auch wenn ich die Situation anders sehe.', peer: 'Du erlebst, dass {name} die Gefühle anderer ernst nimmt, auch bei anderer Meinung.' },
+  { self: 'Ich freue mich ehrlich über die Erfolge anderer.', peer: 'Du erlebst, dass {name} sich ehrlich über die Erfolge anderer freut.' },
+  { self: 'Wenn ich mich übergangen fühle, spreche ich das an, statt andere abzuwerten.', peer: 'Du erlebst, dass {name} anspricht, wenn die Person sich übergangen fühlt, statt andere abzuwerten.' },
+  { self: 'Ich lasse andere ausreden, bevor ich antworte.', peer: 'Du erlebst, dass {name} andere ausreden lässt, bevor die Person antwortet.' },
+  { self: 'Ich respektiere die Grenzen anderer, auch wenn ich enttäuscht bin.', peer: 'Du erlebst, dass {name} die Grenzen anderer respektiert, auch wenn die Person enttäuscht ist.' },
+  { self: 'Ich kann ein Nein akzeptieren, ohne Druck zu machen.', peer: 'Du erlebst, dass {name} ein Nein akzeptiert, ohne Druck zu machen.' },
+  { self: 'Ich spreche offen aus, was ich brauche, statt zu erwarten, dass andere es erraten.', peer: 'Du erlebst, dass {name} offen ausspricht, was die Person braucht, statt zu erwarten, dass andere es erraten.' },
+  { self: 'Ich kann Kompromisse eingehen, ohne mich selbst dabei zu übergehen.', peer: 'Du erlebst, dass {name} Kompromisse eingehen kann, ohne sich selbst dabei zu übergehen.' },
+  { self: 'Ich übernehme Verantwortung für meinen Anteil an Konflikten.', peer: 'Du erlebst, dass {name} Verantwortung für den eigenen Anteil an Konflikten übernimmt.' },
+  { self: 'Ich respektiere die Privatsphäre anderer.', peer: 'Du erlebst, dass {name} die Privatsphäre anderer respektiert.' },
+  { self: 'Ich mache andere nicht kleiner, um selbst besser dazustehen.', peer: 'Du erlebst, dass {name} andere nicht kleiner macht, um selbst besser dazustehen.' },
+  { self: 'Ich kann anerkennen, wenn andere etwas besser können als ich.', peer: 'Du erlebst, dass {name} anerkennen kann, wenn andere etwas besser können.' },
+  { self: 'Ich gebe Feedback freundlich und konkret.', peer: 'Du erlebst, dass {name} Feedback freundlich und konkret gibt.' },
+  { self: 'Ich bleibe auch unter Stress geduldig mit anderen.', peer: 'Du erlebst, dass {name} auch unter Stress geduldig mit anderen bleibt.' },
+  { self: 'Ich sage Bescheid, wenn sich Pläne ändern.', peer: 'Du erlebst, dass {name} Bescheid sagt, wenn sich Pläne ändern.' },
+  { self: 'Ich kann nach einem Streit wieder auf die andere Person zugehen.', peer: 'Du erlebst, dass {name} nach einem Streit wieder auf die andere Person zugehen kann.' },
+  { self: 'Ich unterstütze die Ziele anderer, auch wenn sie anders sind als meine.', peer: 'Du erlebst, dass {name} die Ziele anderer unterstützt, auch wenn sie anders sind als die eigenen.' },
+  { self: 'Ich kann sagen, wenn mich etwas verletzt, statt mich zurückzuziehen, um zu bestrafen.', peer: 'Du erlebst, dass {name} anspricht, wenn die Person verletzt ist, statt sich zum Bestrafen zurückzuziehen.' },
+  { self: 'Ich teile Verantwortung im Alltag fair.', peer: 'Du erlebst, dass {name} Verantwortung im Alltag fair teilt.' },
+  { self: 'Ich kann mich über eigene Stärken freuen, ohne mich anderen überlegen zu fühlen.', peer: 'Du erlebst, dass {name} sich über eigene Stärken freuen kann, ohne sich anderen überlegen zu fühlen.' }
 ];
 const reflectionOptions = ['Stimmt', 'Teils / teils', 'Stimmt eher nicht'];
 const reflectionUnknown = 'Kann ich nicht einschätzen';
@@ -152,6 +152,16 @@ function getSelfAddress() {
     if (typeof webxdcApi?.selfAddr === 'string' && webxdcApi.selfAddr.trim()) return webxdcApi.selfAddr.trim();
   } catch {}
   return null;
+}
+
+function getLocalPerson() {
+  if (!webxdcApi) return null;
+  const selfAddress = getSelfAddress();
+  const personByAddress = selfAddress
+    ? people.find(person => participantAddresses[person] === selfAddress)
+    : null;
+  if (personByAddress) return personByAddress;
+  return people.find(person => personNames[person] === getSelfName()) || null;
 }
 
 function identifySender(update) {
@@ -572,13 +582,13 @@ function receiveSharedUpdate(update) {
   } else if (data.type === 'reflection-answer') {
     const target = getReflectionTarget(data);
     const state = target && reflectionState[target];
-    const answerPhase = sender === target
-      ? 'self'
-      : sender === otherPerson(target) ? 'peer' : data.phase;
-    if (!['self', 'peer'].includes(answerPhase)) return;
+    if (!state || !people.includes(sender)) return;
+    const answerPhase = sender === target ? 'self'
+      : sender === otherPerson(target) ? 'peer' : null;
+    if (!answerPhase || state.phase !== answerPhase) return;
     const isSelf = answerPhase === 'self';
     const validAnswer = reflectionOptions.includes(data.answer) || (!isSelf && data.answer === reflectionUnknown);
-    if (!state || !Number.isInteger(data.index) || data.index < 0 || data.index >= reflectionQuestions.length || !validAnswer) return;
+    if (!Number.isInteger(data.index) || data.index < 0 || data.index >= reflectionQuestions.length || !validAnswer) return;
     (isSelf ? state.selfAnswers : state.peerAnswers)[data.index] = data.answer;
     renderReflection();
   } else if (data.type === 'reflection-reset') {
@@ -587,8 +597,10 @@ function receiveSharedUpdate(update) {
   } else if (data.type === 'reflection-phase') {
     const target = getReflectionTarget(data);
     const state = target && reflectionState[target];
-    const phaseOrder = { self: 0, peer: 1, done: 2 };
-    if (!state || phaseOrder[data.phase] === undefined || phaseOrder[data.phase] < phaseOrder[state.phase]) return;
+    const expectedSender = data.phase === 'peer' ? target
+      : data.phase === 'done' ? otherPerson(target) : null;
+    const previousPhase = data.phase === 'peer' ? 'self' : data.phase === 'done' ? 'peer' : null;
+    if (!state || !expectedSender || sender !== expectedSender || state.phase !== previousPhase) return;
     state.phase = data.phase;
     if (data.phase === 'done') reflectionTarget = target;
     renderReflection();
@@ -672,6 +684,8 @@ function renderReflection() {
   const questions = document.querySelector('#reflection-questions');
   const isSelf = state.phase === 'self';
   const isDone = state.phase === 'done';
+  const respondingPerson = isSelf ? reflectionTarget : otherPerson(reflectionTarget);
+  const isWaiting = webxdcApi && !isDone && getLocalPerson() !== respondingPerson;
   const responseSet = isSelf ? state.selfAnswers : state.peerAnswers;
 
   document.querySelectorAll('.person-chip[data-target]').forEach(button => {
@@ -684,9 +698,13 @@ function renderReflection() {
     ? `${targetName} schätzt sich selbst ein`
     : isDone ? 'Eure Einschätzungen im Vergleich' : `${reviewer} schätzt ${targetName} ein`;
   document.querySelector('#reflection-step-description').textContent = isSelf
-    ? 'Wie die Person sich selbst erlebt.'
+    ? isWaiting
+      ? `Warte, bis ${targetName} das Selbstbild ausgefüllt hat.`
+      : 'Wie die Person sich selbst erlebt.'
     : isDone ? 'Seht euch an, was übereinstimmt und was nicht.'
-      : `Dieselben Fragen – diesmal aus Sicht von ${reviewer}.`;
+      : isWaiting
+        ? `Warte, bis ${reviewer} ${targetName} eingeschätzt hat.`
+        : `Jetzt schätzt ${reviewer} ${targetName} ein.`;
   document.querySelector('#reflection-progress-label').textContent = `${Object.keys(responseSet).length} / ${reflectionQuestions.length}`;
   document.querySelector('#reflection-action').innerHTML = isSelf
     ? 'Selbstbild abschließen <span aria-hidden="true">→</span>'
@@ -717,7 +735,7 @@ function renderReflection() {
       const selected = responseSet[index] === option;
       button.classList.toggle('selected', selected);
       button.setAttribute('aria-pressed', String(selected));
-      button.disabled = isDone;
+      button.disabled = isDone || isWaiting;
       button.addEventListener('click', () => {
         responseSet[index] = option;
         sendSharedUpdate({
@@ -737,7 +755,7 @@ function renderReflection() {
   });
 
   const complete = Object.keys(responseSet).length === reflectionQuestions.length;
-  document.querySelector('#reflection-action').disabled = !complete;
+  document.querySelector('#reflection-action').disabled = !complete || isWaiting;
 }
 
 function showReflectionResults(broadcast = true) {
@@ -756,8 +774,8 @@ function showReflectionResults(broadcast = true) {
 
   document.querySelector('#reflection-result-title').textContent = `So sehen ${targetName} & ${personNames[otherPerson(reflectionTarget)]} es.`;
   document.querySelector('#reflection-result-intro').textContent = excluded
-    ? `${excluded} ${excluded === 1 ? 'Frage wurde' : 'Fragen wurden'} übersprungen, weil sie nicht eingeschätzt werden konnten. Das Ergebnis ist keine Diagnose, sondern ein Gesprächsanstoß.`
-    : 'Das Ergebnis ist keine Diagnose, sondern ein Gesprächsanstoß: Schaut gemeinsam, was übereinstimmt und was euch überrascht.';
+    ? `${excluded} ${excluded === 1 ? 'Frage wurde' : 'Fragen wurden'} übersprungen, weil sie nicht eingeschätzt werden konnten. Die Zahl zeigt Übereinstimmung, nicht ob eine Einschätzung positiv ist. Das Ergebnis ist keine Diagnose, sondern ein Gesprächsanstoß.`
+    : 'Die Zahl zeigt Übereinstimmung, nicht ob eine Einschätzung positiv ist. Das Ergebnis ist keine Diagnose, sondern ein Gesprächsanstoß: Schaut gemeinsam, was übereinstimmt und was euch überrascht.';
   document.querySelector('#reflection-score').innerHTML = `<strong>${matches} / ${compared.length}</strong><span>übereinstimmende Einschätzungen</span>`;
   resultRows.replaceChildren();
   reflectionQuestions.forEach((question, index) => {
@@ -799,6 +817,13 @@ function showReflectionResults(broadcast = true) {
 
 function handleReflectionAction() {
   const state = reflectionState[reflectionTarget];
+  const respondingPerson = state.phase === 'self'
+    ? reflectionTarget
+    : state.phase === 'peer' ? otherPerson(reflectionTarget) : null;
+  const responseSet = state.phase === 'self' ? state.selfAnswers : state.peerAnswers;
+  if (!respondingPerson || Object.keys(responseSet).length !== reflectionQuestions.length) return;
+  if (webxdcApi && getLocalPerson() !== respondingPerson) return;
+
   if (state.phase === 'self') {
     state.phase = 'peer';
   } else if (state.phase === 'peer') {
